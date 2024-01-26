@@ -1,7 +1,7 @@
 package main
 
-import "fmt"
+import "hangman-web/util"
 
 func main() {
-	fmt.Println("hello")
+	util.
 }
