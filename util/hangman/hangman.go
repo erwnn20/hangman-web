@@ -1,4 +1,4 @@
-package main
+package hangman
 
 import (
 	"bufio"
@@ -64,7 +64,6 @@ func (Hangman) initGame(game *Hangman, wordsFile string, lives int) {
 }
 
 func (game Hangman) initWord(file string) string {
-	println("dict : ", file, " ...initWord")
 	if file == "" {
 		return ""
 	}
