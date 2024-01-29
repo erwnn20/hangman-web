@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"math/rand"
 	"os"
-	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -22,7 +21,7 @@ type Hangman struct {
 	save           Save
 }
 
-var filePath, _ = filepath.Abs("")
+var filepath, _ = os.Getwd()
 
 func Play() {
 	var game Hangman
@@ -67,7 +66,7 @@ func (game Hangman) initWord(file string) string {
 	if file == "" {
 		return ""
 	}
-	data, err := os.ReadFile(filePath + "/util/dictionaries/" + file)
+	data, err := os.ReadFile(filepath + "/util/dictionaries/" + file)
 	if err != nil {
 		fmt.Println("File error : ", err)
 		return ""
@@ -138,7 +137,7 @@ func (game Hangman) initChecked(word string, correct []bool) []string {
 }
 
 func (game Hangman) initDiff() string {
-	files, errFiles := os.ReadDir(filePath + "/util/dictionaries/")
+	files, errFiles := os.ReadDir(filepath + "/util/dictionaries/")
 	if errFiles != nil {
 		fmt.Println(errFiles)
 	}
@@ -267,7 +266,7 @@ func (game Hangman) printChecked() {
 }
 
 func (Hangman) printDictionaries() []string {
-	files, errFiles := os.ReadDir(filePath + "/util/dictionaries/")
+	files, errFiles := os.ReadDir(filepath + "/util/dictionaries/")
 	if errFiles != nil {
 		fmt.Println(errFiles)
 	}

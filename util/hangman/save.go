@@ -20,7 +20,7 @@ func (Save) Save(game *Hangman) {
 	if errData != nil {
 		fmt.Println(errData)
 	}
-	file, errFile := os.Create(filePath + "/util/saves/" + game.save.fileName)
+	file, errFile := os.Create(filepath + "/util/saves/" + game.save.fileName)
 	if errFile != nil {
 		fmt.Println(errFile)
 	}
@@ -36,7 +36,7 @@ func (Save) initSave(save *Save) {
 }
 
 func (Save) initFiles() map[string]os.DirEntry {
-	files, errFiles := os.ReadDir(filePath + "/util/saves/")
+	files, errFiles := os.ReadDir(filepath + "/util/saves/")
 	if errFiles != nil {
 		fmt.Println(errFiles)
 	}
@@ -126,7 +126,7 @@ func (Save) Start(game *Hangman, saveName string) bool {
 		}
 		if saveName != "exit" {
 			var errData error
-			dataStr, errData = os.ReadFile(filePath + "/util/saves/" + saveName)
+			dataStr, errData = os.ReadFile(filepath + "/util/saves/" + saveName)
 			if errData != nil {
 				fmt.Println(errData)
 			}
@@ -246,7 +246,7 @@ func (Save) manage(game *Hangman) bool {
 
 func (Save) delete(save *Save, fileName string) {
 	if fileName != "" {
-		err := os.Remove(filePath + "/util/saves/" + fileName)
+		err := os.Remove(filepath + "/util/saves/" + fileName)
 		if err != nil {
 			fmt.Println(err)
 		}
