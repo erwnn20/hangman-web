@@ -1,22 +1,48 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hangman</title>
-    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/CSS/styles.css">
+    <script src="scripts/script.js" defer></script>
 </head>
+
 <body>
-    <div class="exitbutton">
-        <a href="play.html"><button type="submit" name="game" value="game">Exit</button></a>
-        <label>Enter a letter : 
-            <input type="text">
-            </label>
-    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-    <script>
-        function hideButton(button) {
-            button.style.opacity = 0.5;
-            button.disabled = true;
-        }
-    </script>
+    <div class="page">
+        <div class="game-modal">
+            <div class="content">
+                <img src="#" alt="gif">
+                <h4>Game Over!</h4>
+                <p>The correct word was: <b>rainbow</b></p>
+                <button class="play-again">Play Again</button>
+            </div>
+        </div>
+        <div class="container">
+            <div class="game-box">
+                <ul class="word-display">
+                    <li class="letter"></li>
+                    <li class="letter">a</li>
+                    <li class="letter"></li>
+                    <li class="letter"></li>
+                    <li class="letter"></li>
+                </ul>
+
+                <h4 class="guesses-text">Incorrect guesses: <b>0 / 6</b></h4>
+                <div class="search">
+                    <form action="">
+                        <input type="text" placeholder="Enter the word" name="search">
+                    </form>
+                </div>
+                <div class="keyboard"></div>
+            </div>
+            <div class="hangman-box">
+                <img src="#" draggable="false" alt="hangman-img">
+                <h1>Hangman Game</h1>
+            </div>
+        </div>
+    </div>
 </body>
+
 </html>
