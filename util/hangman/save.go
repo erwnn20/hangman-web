@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
+	"hangman-web/util"
 	"os"
 	"slices"
 	"strconv"
@@ -48,7 +49,7 @@ func (Save) initFiles() map[string]os.DirEntry {
 }
 
 func (save Save) saveFileName(saveName string) string {
-	save.fileName = suffixTxtFile(saveName)
+	save.fileName = util.SuffixTxtFile(saveName)
 	if !save.checkFileName() {
 		save.fileName = ""
 	}
@@ -56,7 +57,7 @@ func (save Save) saveFileName(saveName string) string {
 		fmt.Print("Save name : ")
 		scanner := bufio.NewScanner(os.Stdin)
 		if scanner.Scan() {
-			save.fileName = suffixTxtFile(scanner.Text())
+			save.fileName = util.SuffixTxtFile(scanner.Text())
 		}
 		if !save.checkFileName() {
 			save.fileName = ""
@@ -107,7 +108,7 @@ func (save Save) checkFileName() bool {
 func (save Save) printFiles() []string {
 	var indexFile []string
 	for nameFile := range save.saveFiles {
-		listAddS(&indexFile, nameFile)
+		util.ListAddS(&indexFile, nameFile)
 	}
 	fmt.Println("Saves :")
 	for i, file := range indexFile {
@@ -143,7 +144,7 @@ func (Save) Start(game *Hangman, saveName string) bool {
 		fmt.Print("\n")
 	}
 
-	var data = toByteList(string(dataStr))
+	var data = util.ToByteList(string(dataStr))
 	err := json.Unmarshal(data, game)
 	if err != nil {
 		fmt.Println(err)
@@ -181,7 +182,7 @@ func (save Save) selectSave(msg string) []string {
 				fmt.Println("Exit")
 				return []string{"exit", ""}
 			}
-			input[0] = suffixTxtFile(input[0])
+			input[0] = util.SuffixTxtFile(input[0])
 			if !slices.Contains(indexFile, input[0]) {
 				fmt.Printf("%s doesn't exist\n", input)
 				input[0] = ""
@@ -195,7 +196,7 @@ func (save Save) selectSave(msg string) []string {
 		fmt.Print("\n")
 	}
 	if len(input) == 1 {
-		listAddS(&input, "")
+		util.ListAddS(&input, "")
 	}
 	return input
 }

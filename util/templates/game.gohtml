@@ -1,0 +1,42 @@
+{{ define "game" }}
+
+    <img id="hangman" src="{{ .HangmanPath }}" alt="{{ .HangmanStatus }}"/>
+    <h3 id="word">{{ .Word }}</h3>
+
+    {{ if .Game.Status }}
+        <div id="end">
+            <p id="endGame">{{ .EndGame }}</p>
+        </div>
+    {{ else }}
+        <div id="game">
+            <h4 id="attempts">{{ .Game.Attempts }} remaining attempts</h4>
+                <p>
+                    Choice :
+                    <form action="/call-server">
+                        <input type="text" id="text" name="text"/>
+                    </form>
+                </p>
+           
+            {{ if .TriedLetters}}
+                <h5 id="triedLetters">{{ .TriedLetters }}</h5>
+            {{end}}
+            {{ if .TriedWords }}
+                <h5 id="triedWords">{{ .TriedWords }}</h5>
+            {{end}}
+            <h4 id="message">{{ .Game.Message }}</h4>
+        </div>
+    {{end}}
+
+    <!--    
+    {{ if . }}
+        <p>data</p>
+    {{ else }}
+        <p>no data</p>
+    {{end}}
+    -->
+
+{{end}}
+
+{{ define "hangman"}}
+    {{ template "game" . }}
+{{ end }}

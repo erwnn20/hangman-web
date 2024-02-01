@@ -1,4 +1,4 @@
-package hangman
+package util
 
 import (
 	"slices"
@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-func listAddS(list *[]string, object string) {
+func ListAddS(list *[]string, object string) {
 	if !slices.Contains(*list, object) {
 		*list = append(*list, object)
 	}
@@ -15,7 +15,7 @@ func listAddB(list *[]byte, object byte) {
 	*list = append(*list, object)
 }
 
-func checkInput(input string) string {
+func CheckInput(input string) string {
 	if len(input) > 0 {
 		if input[0] != '-' {
 			for _, l := range input {
@@ -28,14 +28,14 @@ func checkInput(input string) string {
 	return input
 }
 
-func suffixTxtFile(fileName string) string {
+func SuffixTxtFile(fileName string) string {
 	if !strings.HasSuffix(fileName, ".txt") {
 		fileName += ".txt"
 	}
 	return fileName
 }
 
-func toByteList(str string) []byte {
+func ToByteList(str string) []byte {
 	var dataStr = strings.Split(str[1:len(str)-1], " ")
 	var out []byte
 	for _, b := range dataStr {

@@ -1,0 +1,9 @@
+body {
+    background-color: rgb(185, 185, 185);
+    color: black;
+}
+
+img {
+    height: 100px;
+    width: auto;
+}

@@ -3,6 +3,7 @@ package hangman
 import (
 	"bufio"
 	"fmt"
+	"hangman-web/util"
 	"math/rand"
 	"os"
 	"slices"
@@ -16,8 +17,8 @@ type Hangman struct {
 	WordToFind     string
 	CorrectLetters []bool
 	Checked        []string
-	message        string
-	status         int
+	Message        string
+	Status         int
 	save           Save
 }
 
@@ -25,10 +26,10 @@ var filepath, _ = os.Getwd()
 
 func Play() {
 	var game Hangman
-	game.newGame(&game)
+	game.NewGame(&game)
 	fmt.Print("\n")
 
-	for game.status == 0 {
+	for game.Status == 0 {
 		game.printHangman()
 		game.printWord()
 		fmt.Print("\n")
@@ -39,14 +40,14 @@ func Play() {
 		fmt.Print("\n\n", strings.Repeat("-", 50), "\n\n")
 		game.printMessage(&game)
 
-		game.checkStatus(&game)
+		game.CheckStatus(&game)
 	}
 
-	game.EndGame()
+	game.endGame()
 
 }
 
-func (Hangman) initGame(game *Hangman, wordsFile string, lives int) {
+func (Hangman) InitGame(game *Hangman, wordsFile string, lives int) {
 	game.MaxAttempts = lives
 	game.Attempts = game.MaxAttempts
 	game.WordToFind = game.initWord(wordsFile)
@@ -57,7 +58,7 @@ func (Hangman) initGame(game *Hangman, wordsFile string, lives int) {
 	} else {
 		game.CorrectLetters = []bool{}
 		game.Checked = []string{}
-		game.status = -3
+		game.Status = -3
 	}
 	game.save.initSave(&game.save)
 }
@@ -108,6 +109,14 @@ func (game Hangman) initWord(file string) string {
 
 func (game Hangman) initCorrectLetters(word string) []bool {
 	var correctLetters = make([]bool, len(word))
+
+	//reveal not letter char
+	for i, letter := range word {
+		if !('a' <= letter && letter <= 'z') {
+			correctLetters[i] = true
+		}
+	}
+
 	var nbrLettersRevealed = len(word)/2 - 1
 	var loop = 5
 	for nbrLettersRevealed > 0 && loop > 0 {
@@ -130,13 +139,13 @@ func (game Hangman) initChecked(word string, correct []bool) []string {
 	var letters []string
 	for i, letter := range word {
 		if correct[i] {
-			listAddS(&letters, strings.ToLower(string(letter)))
+			util.ListAddS(&letters, strings.ToLower(string(letter)))
 		}
 	}
 	return letters
 }
 
-func (game Hangman) initDiff() string {
+func (game Hangman) InitDiff() string {
 	files, errFiles := os.ReadDir(filepath + "/util/dictionaries/")
 	if errFiles != nil {
 		fmt.Println(errFiles)
@@ -169,7 +178,7 @@ func (game Hangman) initDiff() string {
 	return dictionary
 }
 
-func (Hangman) newGame(game *Hangman) {
+func (Hangman) NewGame(game *Hangman) {
 	game.save.initSave(&game.save)
 	var input string
 	for {
@@ -192,7 +201,7 @@ func (Hangman) newGame(game *Hangman) {
 					break
 				case 2:
 					fmt.Print("\n")
-					game.initGame(game, game.initDiff(), 10)
+					game.InitGame(game, game.InitDiff(), 10)
 					return
 
 				default:
@@ -201,7 +210,7 @@ func (Hangman) newGame(game *Hangman) {
 			}
 			fmt.Print("\n")
 		} else {
-			game.initGame(game, game.initDiff(), 10)
+			game.InitGame(game, game.InitDiff(), 10)
 			return
 		}
 
@@ -235,12 +244,12 @@ func (game Hangman) printChecked() {
 	var alphabet = "abcdefghijklmnopqrstuvwxyz"
 	for _, letter := range alphabet {
 		if slices.Contains(game.Checked, string(letter)) && !strings.Contains(game.WordToFind, string(letter)) {
-			listAddS(&letterTried, strings.ToUpper(string(letter)))
+			util.ListAddS(&letterTried, strings.ToUpper(string(letter)))
 		}
 	}
 	for _, word := range game.Checked {
 		if len(word) > 1 {
-			listAddS(&wordTried, strings.ToUpper(word))
+			util.ListAddS(&wordTried, strings.ToUpper(word))
 		}
 	}
 
@@ -272,7 +281,7 @@ func (Hangman) printDictionaries() []string {
 	}
 	var indexFile []string
 	for _, file := range files {
-		listAddS(&indexFile, file.Name())
+		util.ListAddS(&indexFile, file.Name())
 	}
 	fmt.Println("Dictionaries :")
 	for i, file := range indexFile {
@@ -283,8 +292,8 @@ func (Hangman) printDictionaries() []string {
 }
 
 func (Hangman) printMessage(game *Hangman) {
-	fmt.Println(game.message)
-	game.message = ""
+	fmt.Println(game.Message)
+	game.Message = ""
 }
 
 func (Hangman) makeChoice(game *Hangman) {
@@ -293,7 +302,7 @@ func (Hangman) makeChoice(game *Hangman) {
 		fmt.Print("Make choose : ")
 		scanner := bufio.NewScanner(os.Stdin)
 		if scanner.Scan() {
-			input = checkInput(strings.ToLower(scanner.Text()))
+			input = util.CheckInput(strings.ToLower(scanner.Text()))
 		}
 		if len(input) == 0 {
 			fmt.Print("Incorrect input\n\n")
@@ -304,12 +313,12 @@ func (Hangman) makeChoice(game *Hangman) {
 
 	if slices.Contains(game.Checked, input) {
 		if strings.Contains(game.WordToFind, input) {
-			game.message += fmt.Sprintf("\"%s\" has already been revealed\n", strings.ToUpper(input))
+			game.Message += fmt.Sprintf("\"%s\" has already been revealed\n", strings.ToUpper(input))
 		} else {
-			game.message += fmt.Sprintf("\"%s\" has already been tried\n", strings.ToUpper(input))
+			game.Message += fmt.Sprintf("\"%s\" has already been tried\n", strings.ToUpper(input))
 		}
 	} else if input[0] == '-' {
-		game.status = game.Command(game, input) // en teste
+		game.Status = game.Command(game, input)
 	} else if len(input) == 1 {
 		if strings.Contains(game.WordToFind, input) {
 			var time = 0
@@ -319,27 +328,27 @@ func (Hangman) makeChoice(game *Hangman) {
 					time++
 				}
 			}
-			game.message += fmt.Sprintf("\"%s\" is present %d times in the word\n", strings.ToUpper(input), time)
+			game.Message += fmt.Sprintf("\"%s\" is present %d times in the word\n", strings.ToUpper(input), time)
 		} else {
-			game.message += fmt.Sprintf("\"%s\" is not present in the word\n", strings.ToUpper(input))
+			game.Message += fmt.Sprintf("\"%s\" is not present in the word\n", strings.ToUpper(input))
 			game.Attempts--
 		}
-		listAddS(&game.Checked, input)
+		util.ListAddS(&game.Checked, input)
 	} else {
 		if game.WordToFind == input {
-			game.reveal()
+			game.Reveal()
 		} else {
-			game.message += fmt.Sprintf("\"%s\" is not the word\n", strings.ToUpper(input))
+			game.Message += fmt.Sprintf("\"%s\" is not the word\n", strings.ToUpper(input))
 			game.Attempts -= 2
-			listAddS(&game.Checked, input)
+			util.ListAddS(&game.Checked, input)
 		}
 	}
 }
 
-func (Hangman) checkStatus(game *Hangman) {
+func (Hangman) CheckStatus(game *Hangman) {
 	if game.Attempts <= 0 {
 		game.Attempts = 0
-		game.status = -1
+		game.Status = -1
 		return
 	}
 
@@ -350,17 +359,17 @@ func (Hangman) checkStatus(game *Hangman) {
 		}
 	}
 	if correctLetters == len(game.WordToFind) {
-		game.status = 1
+		game.Status = 1
 		return
 	}
 
-	if game.status != 0 {
+	if game.Status != 0 {
 		return
 	}
-	game.status = 0
+	game.Status = 0
 }
 
-func (game Hangman) reveal() {
+func (game Hangman) Reveal() {
 	for i := range game.CorrectLetters {
 		game.CorrectLetters[i] = true
 	}
@@ -368,7 +377,7 @@ func (game Hangman) reveal() {
 
 func (Hangman) Command(game *Hangman, input string) int {
 	if input == "-test" {
-		game.message += fmt.Sprintln("Test command")
+		game.Message += fmt.Sprintln("Test command")
 		return -2
 	}
 
@@ -381,7 +390,7 @@ func (Hangman) Command(game *Hangman, input string) int {
 		return 2
 	}
 
-	game.message += fmt.Sprintln("Unknown command")
+	game.Message += fmt.Sprintln("Unknown command")
 	return 0
 }
 
@@ -391,26 +400,26 @@ func (Hangman) Save(game *Hangman, saveName string) {
 	game.save.Save(game)
 }
 
-func (game Hangman) EndGame() {
+func (game Hangman) endGame() {
 	game.printHangman()
 	game.printWord()
 	fmt.Print("\n")
 
-	switch game.status {
+	switch game.Status {
 	case 1:
 		fmt.Println("Game won")
 		break
 
 	case -1:
 		fmt.Println("Game Over")
-		game.reveal()
+		game.Reveal()
 		fmt.Print("The word was : ")
 		game.printWord()
 		break
 
 	case -2:
 		println("command")
-		game.reveal()
+		game.Reveal()
 		fmt.Print("The word was : ")
 		game.printWord()
 		break
@@ -424,7 +433,7 @@ func (game Hangman) EndGame() {
 		break
 
 	default:
-		fmt.Println("Game status error (", game.status, ")")
+		fmt.Println("Game status error (", game.Status, ")")
 		break
 	}
 }

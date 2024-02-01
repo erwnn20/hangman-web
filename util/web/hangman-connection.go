@@ -1,0 +1,178 @@
+package hangmanWeb
+
+import (
+	"fmt"
+	"hangman-web/util"
+	"hangman-web/util/hangman"
+	"slices"
+	"strings"
+)
+
+type Web struct {
+	Game          hangman.Hangman
+	Input         string
+	Word          string
+	TriedLetters  string
+	TriedWords    string
+	HangmanStatus int
+	HangmanPath   string
+	EndGame       string
+}
+
+func (Web) initWeb(web *Web) {
+	web.Game.InitGame(&web.Game, web.Game.InitDiff(), 10)
+	web.updateGame(web)
+}
+
+func (Web) updateGame(web *Web) {
+	web.Game.CheckStatus(&web.Game)
+	web.updateWord(web)
+	web.updateHangman(web)
+	web.updateTried(web)
+	web.Input = ""
+}
+
+func (Web) updateWord(web *Web) {
+	var word string
+	for i, letter := range web.Game.WordToFind {
+		if web.Game.CorrectLetters[i] == true {
+			word += strings.ToUpper(string(letter))
+		} else {
+			word += "_"
+		}
+		if i != len(web.Game.WordToFind)-1 {
+			word += " "
+		}
+	}
+	web.Word = word
+}
+
+func (Web) updateTried(web *Web) {
+	var letterTried []string
+	var wordTried []string
+
+	var alphabet = "abcdefghijklmnopqrstuvwxyz"
+	for _, letter := range alphabet {
+		if slices.Contains(web.Game.Checked, string(letter)) && !strings.Contains(web.Game.WordToFind, string(letter)) {
+			util.ListAddS(&letterTried, strings.ToUpper(string(letter)))
+		}
+	}
+	for _, word := range web.Game.Checked {
+		if len(word) > 1 {
+			util.ListAddS(&wordTried, strings.ToUpper(word))
+		}
+	}
+
+	var tried string
+	if len(letterTried) > 0 {
+		tried += "Letter tried : "
+		for i, l := range letterTried {
+			tried += l
+			if i != len(letterTried)-1 {
+				tried += " "
+			}
+		}
+	}
+	web.TriedLetters = tried
+	tried = ""
+
+	if len(wordTried) > 0 {
+		tried += "\nWords tried : "
+		for i, l := range wordTried {
+			tried += l
+			if i != len(wordTried)-1 {
+				tried += " "
+			}
+		}
+	}
+	web.TriedWords = tried
+}
+
+func (Web) updateHangman(web *Web) {
+	web.HangmanStatus = web.Game.MaxAttempts - web.Game.Attempts
+	web.HangmanPath = fmt.Sprintf("/resources/hang-%d.png", web.HangmanStatus)
+}
+
+func (Web) makeChoice(web *Web) {
+	var input = util.CheckInput(web.Input)
+
+	if len(input) == 0 {
+		web.Game.Message += "Incorrect input\n"
+	} else if slices.Contains(web.Game.Checked, input) {
+		if strings.Contains(web.Game.WordToFind, input) {
+			web.Game.Message += fmt.Sprintf("\"%s\" has already been revealed\n", strings.ToUpper(input))
+		} else {
+			web.Game.Message += fmt.Sprintf("\"%s\" has already been tried\n", strings.ToUpper(input))
+		}
+	} else if input[0] == '-' {
+		web.Game.Status = web.Game.Command(&web.Game, input)
+	} else if len(input) == 1 {
+		if strings.Contains(web.Game.WordToFind, input) {
+			var time = 0
+			for i, letter := range web.Game.WordToFind {
+				if string(letter) == input {
+					web.Game.CorrectLetters[i] = true
+					time++
+				}
+			}
+			web.Game.Message += fmt.Sprintf("\"%s\" is present %d times in the word\n", strings.ToUpper(input), time)
+		} else {
+			web.Game.Message += fmt.Sprintf("\"%s\" is not present in the word\n", strings.ToUpper(input))
+			web.Game.Attempts--
+		}
+		util.ListAddS(&web.Game.Checked, input)
+	} else {
+		if web.Game.WordToFind == input {
+			web.Game.Reveal()
+		} else {
+			web.Game.Message += fmt.Sprintf("\"%s\" is not the word\n", strings.ToUpper(input))
+			web.Game.Attempts -= 2
+			util.ListAddS(&web.Game.Checked, input)
+		}
+	}
+}
+
+func (web Web) revealWord() string {
+	var word string
+	for i, letter := range web.Game.WordToFind {
+		word += strings.ToUpper(string(letter))
+		if i != len(web.Game.WordToFind)-1 {
+			word += " "
+		}
+	}
+	return word
+}
+
+func (Web) endGame(web *Web) {
+	var output string
+
+	switch web.Game.Status {
+	case 1:
+		output += "Game won"
+		break
+
+	case -1:
+		output += fmt.Sprintln("Game Over")
+		output += fmt.Sprintf("The word was : %s", web.revealWord())
+		break
+
+	case -2:
+		output += fmt.Sprintln("command")
+		output += fmt.Sprintf("The word was : %s", web.revealWord())
+		break
+
+	case 2:
+		output += fmt.Sprintln("Game saved")
+		break
+
+	case -3:
+		output += fmt.Sprintln("Error directory file")
+		break
+
+	default:
+		output += fmt.Sprintln("Game status error (", web.Game.Status, ")")
+		break
+	}
+
+	web.EndGame = output
+}
