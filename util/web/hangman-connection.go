@@ -9,9 +9,13 @@ import (
 )
 
 type Web struct {
-	Game          hangman.Hangman
+	game hangman.Hangman
+	//
+	Status        int
+	Attempts      map[string]int
 	Input         string
 	Word          string
+	Message       string
 	TriedLetters  string
 	TriedWords    string
 	HangmanStatus int
@@ -20,13 +24,16 @@ type Web struct {
 }
 
 func (Web) initWeb(web *Web) {
-	web.Game.InitGame(&web.Game, web.Game.InitDiff(), 10)
+	web.game.InitGame(&web.game, web.game.InitDiff(), 10)
+	web.Attempts = make(map[string]int)
 	web.updateGame(web)
 }
 
 func (Web) updateGame(web *Web) {
-	web.Game.CheckStatus(&web.Game)
+	web.game.CheckStatus(&web.game)
+	web.updateGameValue(web)
 	web.updateWord(web)
+	web.updateMessage(web)
 	web.updateHangman(web)
 	web.updateTried(web)
 	web.Input = ""
@@ -34,13 +41,13 @@ func (Web) updateGame(web *Web) {
 
 func (Web) updateWord(web *Web) {
 	var word string
-	for i, letter := range web.Game.WordToFind {
-		if web.Game.CorrectLetters[i] == true {
+	for i, letter := range web.game.WordToFind {
+		if web.game.CorrectLetters[i] == true {
 			word += strings.ToUpper(string(letter))
 		} else {
 			word += "_"
 		}
-		if i != len(web.Game.WordToFind)-1 {
+		if i != len(web.game.WordToFind)-1 {
 			word += " "
 		}
 	}
@@ -53,11 +60,11 @@ func (Web) updateTried(web *Web) {
 
 	var alphabet = "abcdefghijklmnopqrstuvwxyz"
 	for _, letter := range alphabet {
-		if slices.Contains(web.Game.Checked, string(letter)) && !strings.Contains(web.Game.WordToFind, string(letter)) {
+		if slices.Contains(web.game.Checked, string(letter)) && !strings.Contains(web.game.WordToFind, string(letter)) {
 			util.ListAddS(&letterTried, strings.ToUpper(string(letter)))
 		}
 	}
-	for _, word := range web.Game.Checked {
+	for _, word := range web.game.Checked {
 		if len(word) > 1 {
 			util.ListAddS(&wordTried, strings.ToUpper(word))
 		}
@@ -88,8 +95,22 @@ func (Web) updateTried(web *Web) {
 	web.TriedWords = tried
 }
 
+func (Web) updateGameValue(web *Web) {
+	web.Status = web.game.Status
+	web.Attempts["current"] = web.game.Attempts
+	web.Attempts["max"] = web.game.MaxAttempts
+}
+
+func (Web) updateMessage(web *Web) {
+	if web.Input != "" {
+		web.Message = web.game.Message
+	} else {
+		web.Message = ""
+	}
+}
+
 func (Web) updateHangman(web *Web) {
-	web.HangmanStatus = web.Game.MaxAttempts - web.Game.Attempts
+	web.HangmanStatus = web.game.MaxAttempts - web.game.Attempts
 	web.HangmanPath = fmt.Sprintf("/resources/hang-%d.png", web.HangmanStatus)
 }
 
@@ -97,46 +118,46 @@ func (Web) makeChoice(web *Web) {
 	var input = util.CheckInput(web.Input)
 
 	if len(input) == 0 {
-		web.Game.Message += "Incorrect input\n"
-	} else if slices.Contains(web.Game.Checked, input) {
-		if strings.Contains(web.Game.WordToFind, input) {
-			web.Game.Message += fmt.Sprintf("\"%s\" has already been revealed\n", strings.ToUpper(input))
+		web.game.Message += "Incorrect input\n"
+	} else if slices.Contains(web.game.Checked, input) {
+		if strings.Contains(web.game.WordToFind, input) {
+			web.game.Message += fmt.Sprintf("\"%s\" has already been revealed\n", strings.ToUpper(input))
 		} else {
-			web.Game.Message += fmt.Sprintf("\"%s\" has already been tried\n", strings.ToUpper(input))
+			web.game.Message += fmt.Sprintf("\"%s\" has already been tried\n", strings.ToUpper(input))
 		}
 	} else if input[0] == '-' {
-		web.Game.Status = web.Game.Command(&web.Game, input)
+		web.game.Status = web.game.Command(&web.game, input)
 	} else if len(input) == 1 {
-		if strings.Contains(web.Game.WordToFind, input) {
+		if strings.Contains(web.game.WordToFind, input) {
 			var time = 0
-			for i, letter := range web.Game.WordToFind {
+			for i, letter := range web.game.WordToFind {
 				if string(letter) == input {
-					web.Game.CorrectLetters[i] = true
+					web.game.CorrectLetters[i] = true
 					time++
 				}
 			}
-			web.Game.Message += fmt.Sprintf("\"%s\" is present %d times in the word\n", strings.ToUpper(input), time)
+			web.game.Message += fmt.Sprintf("\"%s\" is present %d times in the word\n", strings.ToUpper(input), time)
 		} else {
-			web.Game.Message += fmt.Sprintf("\"%s\" is not present in the word\n", strings.ToUpper(input))
-			web.Game.Attempts--
+			web.game.Message += fmt.Sprintf("\"%s\" is not present in the word\n", strings.ToUpper(input))
+			web.game.Attempts--
 		}
-		util.ListAddS(&web.Game.Checked, input)
+		util.ListAddS(&web.game.Checked, input)
 	} else {
-		if web.Game.WordToFind == input {
-			web.Game.Reveal()
+		if web.game.WordToFind == input {
+			web.game.Reveal()
 		} else {
-			web.Game.Message += fmt.Sprintf("\"%s\" is not the word\n", strings.ToUpper(input))
-			web.Game.Attempts -= 2
-			util.ListAddS(&web.Game.Checked, input)
+			web.game.Message += fmt.Sprintf("\"%s\" is not the word\n", strings.ToUpper(input))
+			web.game.Attempts -= 2
+			util.ListAddS(&web.game.Checked, input)
 		}
 	}
 }
 
 func (web Web) revealWord() string {
 	var word string
-	for i, letter := range web.Game.WordToFind {
+	for i, letter := range web.game.WordToFind {
 		word += strings.ToUpper(string(letter))
-		if i != len(web.Game.WordToFind)-1 {
+		if i != len(web.game.WordToFind)-1 {
 			word += " "
 		}
 	}
@@ -146,7 +167,7 @@ func (web Web) revealWord() string {
 func (Web) endGame(web *Web) {
 	var output string
 
-	switch web.Game.Status {
+	switch web.game.Status {
 	case 1:
 		output += "Game won"
 		break
@@ -170,7 +191,7 @@ func (Web) endGame(web *Web) {
 		break
 
 	default:
-		output += fmt.Sprintln("Game status error (", web.Game.Status, ")")
+		output += fmt.Sprintln("Game status error (", web.game.Status, ")")
 		break
 	}
 

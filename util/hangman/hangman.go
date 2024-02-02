@@ -51,6 +51,7 @@ func (Hangman) InitGame(game *Hangman, wordsFile string, lives int) {
 	game.MaxAttempts = lives
 	game.Attempts = game.MaxAttempts
 	game.WordToFind = game.initWord(wordsFile)
+	game.Message = ""
 	if game.WordToFind != "" {
 		game.CorrectLetters = game.initCorrectLetters(game.WordToFind)
 		game.Checked = game.initChecked(game.WordToFind, game.CorrectLetters)

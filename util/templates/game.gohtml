@@ -3,16 +3,16 @@
     <img id="hangman" src="{{ .HangmanPath }}" alt="{{ .HangmanStatus }}"/>
     <h3 id="word">{{ .Word }}</h3>
 
-    {{ if .Game.Status }}
+    {{ if .Status }}
         <div id="end">
             <p id="endGame">{{ .EndGame }}</p>
         </div>
     {{ else }}
         <div id="game">
-            <h4 id="attempts">{{ .Game.Attempts }} remaining attempts</h4>
+            <h4 id="attempts">{{ .Attempts.current }}/{{ .Attempts.max }} remaining attempts</h4>
                 <p>
-                    Choice :
-                    <form action="/call-server">
+                    <form action="/game-input">
+                        <label for="">Choice :</label>
                         <input type="text" id="text" name="text"/>
                     </form>
                 </p>
@@ -23,7 +23,7 @@
             {{ if .TriedWords }}
                 <h5 id="triedWords">{{ .TriedWords }}</h5>
             {{end}}
-            <h4 id="message">{{ .Game.Message }}</h4>
+            <h4 id="message">{{ .Message }}</h4>
         </div>
     {{end}}
 

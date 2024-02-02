@@ -16,14 +16,14 @@ func Play() {
 	//http.HandleFunc("/connws/", connWs)
 	//http.HandleFunc("/", render)
 
-	http.HandleFunc("/call-server/", server)
+	http.HandleFunc("/game-input/", server)
 	http.HandleFunc("/", game)
 
 	rootDir, _ := os.Getwd()
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir(rootDir+"/util/assets"))))
 	http.Handle("/resources/", http.StripPrefix("/resources/", http.FileServer(http.Dir(rootDir+"/util/img"))))
 
-	err := http.ListenAndServe("localhost:555", nil)
+	err := http.ListenAndServe("localhost:8080", nil)
 	if err != nil {
 		fmt.Println(err)
 		return
@@ -89,17 +89,17 @@ func renderTemplate(writer http.ResponseWriter, file string, datas interface{}) 
 
 func server(w http.ResponseWriter, r *http.Request) {
 	data.Input = r.FormValue("text")
-	fmt.Printf("choice : %s\n", data.Input)
+	//fmt.Printf("choice : %s\n", data.Input)
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
 func game(w http.ResponseWriter, r *http.Request) {
-	data.Game.Message = ""
+	data.game.Message = ""
 
 	data.makeChoice(&data)
 	data.updateGame(&data)
 
-	if data.Game.Status != 0 {
+	if data.game.Status != 0 {
 		data.endGame(&data)
 	}
 
