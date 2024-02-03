@@ -1,0 +1,29 @@
+{{ define "save" }}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <h3>Save</h3>
+    {{ if .game.SaveList }}
+        {{ range .game.SaveList }}
+            <p>{{ . }}</p>
+        {{end}}
+    {{ else }}
+        <p>no saves</p>
+    {{end}}
+    <!--
+    <form action="/savePage-input/">
+        <button name="load" type="submit" value="load">bouton</button>
+    </form>
+    <form action="/savePage-input/">
+        <button name="del" type="submit" value="save">bouton</button>
+    </form>
+    -->
+</body>
+</html>
+{{end}}

@@ -4,17 +4,23 @@ import (
 	"fmt"
 	"hangman-web/util"
 	"hangman-web/util/hangman"
+	"hangman-web/util/languages"
 	"slices"
 	"strings"
 )
 
 type Web struct {
-	game hangman.Hangman
+	game *hangman.Hangman
+	//
+	Lang        *languages.Languages
+	difficulty  string
+	SaveCommand string
 	//
 	Status        int
 	Attempts      map[string]int
 	Input         string
 	Word          string
+	SaveList      []string
 	Message       string
 	TriedLetters  string
 	TriedWords    string
@@ -24,18 +30,26 @@ type Web struct {
 }
 
 func (Web) initWeb(web *Web) {
-	web.game.InitGame(&web.game, web.game.InitDiff(), 10)
+	web.game = new(hangman.Hangman)
 	web.Attempts = make(map[string]int)
+	web.game.Save = new(hangman.Save)
+	web.game.Save.InitSave(web.game.Save)
+	web.updateGame(web)
+}
+
+func (Web) startGame(web *Web) {
+	web.game.InitGame(web.game, fmt.Sprintf("%s-%s.txt", web.Lang.Diminutive, web.difficulty), 10)
 	web.updateGame(web)
 }
 
 func (Web) updateGame(web *Web) {
-	web.game.CheckStatus(&web.game)
+	web.game.CheckStatus(web.game)
 	web.updateGameValue(web)
 	web.updateWord(web)
 	web.updateMessage(web)
 	web.updateHangman(web)
 	web.updateTried(web)
+	web.updateSaveList(web)
 	web.Input = ""
 }
 
@@ -104,7 +118,9 @@ func (Web) updateGameValue(web *Web) {
 func (Web) updateMessage(web *Web) {
 	if web.Input != "" {
 		web.Message = web.game.Message
+		web.game.Message = ""
 	} else {
+		web.game.Message = ""
 		web.Message = ""
 	}
 }
@@ -112,6 +128,12 @@ func (Web) updateMessage(web *Web) {
 func (Web) updateHangman(web *Web) {
 	web.HangmanStatus = web.game.MaxAttempts - web.game.Attempts
 	web.HangmanPath = fmt.Sprintf("/resources/hang-%d.png", web.HangmanStatus)
+}
+
+func (Web) updateSaveList(web *Web) {
+	for nameFile := range web.game.Save.SaveFiles {
+		util.ListAddS(&web.SaveList, nameFile)
+	}
 }
 
 func (Web) makeChoice(web *Web) {
@@ -126,7 +148,7 @@ func (Web) makeChoice(web *Web) {
 			web.game.Message += fmt.Sprintf("\"%s\" has already been tried\n", strings.ToUpper(input))
 		}
 	} else if input[0] == '-' {
-		web.game.Status = web.game.Command(&web.game, input)
+		web.game.Status = web.game.Command(web.game, input)
 	} else if len(input) == 1 {
 		if strings.Contains(web.game.WordToFind, input) {
 			var time = 0
@@ -151,6 +173,10 @@ func (Web) makeChoice(web *Web) {
 			util.ListAddS(&web.game.Checked, input)
 		}
 	}
+}
+
+func (Web) command(input string) {
+
 }
 
 func (web Web) revealWord() string {

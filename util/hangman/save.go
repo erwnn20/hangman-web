@@ -13,7 +13,7 @@ import (
 
 type Save struct {
 	fileName  string
-	saveFiles map[string]os.DirEntry
+	SaveFiles map[string]os.DirEntry
 }
 
 func (Save) Save(game *Hangman) {
@@ -21,7 +21,7 @@ func (Save) Save(game *Hangman) {
 	if errData != nil {
 		fmt.Println(errData)
 	}
-	file, errFile := os.Create(filepath + "/util/saves/" + game.save.fileName)
+	file, errFile := os.Create(filepath + "/util/saves/" + game.Save.fileName)
 	if errFile != nil {
 		fmt.Println(errFile)
 	}
@@ -29,14 +29,14 @@ func (Save) Save(game *Hangman) {
 	if errFPrint != nil {
 		fmt.Println(errFPrint)
 	}
-	game.save.saveFiles = game.save.initFiles()
+	game.Save.initFiles(game.Save)
 }
 
-func (Save) initSave(save *Save) {
-	save.saveFiles = save.initFiles()
+func (Save) InitSave(save *Save) {
+	save.initFiles(save)
 }
 
-func (Save) initFiles() map[string]os.DirEntry {
+func (Save) initFiles(save *Save) {
 	files, errFiles := os.ReadDir(filepath + "/util/saves/")
 	if errFiles != nil {
 		fmt.Println(errFiles)
@@ -45,13 +45,15 @@ func (Save) initFiles() map[string]os.DirEntry {
 	for _, file := range files {
 		saveFiles[file.Name()] = file
 	}
-	return saveFiles
+	save.SaveFiles = saveFiles
 }
 
 func (save Save) saveFileName(saveName string) string {
-	save.fileName = util.SuffixTxtFile(saveName)
-	if !save.checkFileName() {
-		save.fileName = ""
+	if saveName != "" {
+		save.fileName = util.SuffixTxtFile(saveName)
+		if !save.checkFileName() {
+			return ""
+		}
 	}
 	for save.fileName == "" {
 		fmt.Print("Save name : ")
@@ -82,7 +84,7 @@ func (save Save) checkFileName() bool {
 	}
 
 	// check if save already exist
-	for _, file := range save.saveFiles {
+	for _, file := range save.SaveFiles {
 		if save.fileName == file.Name() {
 			var input string
 			for {
@@ -107,13 +109,13 @@ func (save Save) checkFileName() bool {
 
 func (save Save) printFiles() []string {
 	var indexFile []string
-	for nameFile := range save.saveFiles {
+	for nameFile := range save.SaveFiles {
 		util.ListAddS(&indexFile, nameFile)
 	}
 	fmt.Println("Saves :")
 	for i, file := range indexFile {
-		var fileInfo, _ = save.saveFiles[file].Info()
-		fmt.Printf("%d. %s   (%s)\n", i+1, save.saveFiles[file].Name(), fileInfo.ModTime().Format("15:04:05 02-01-2006"))
+		var fileInfo, _ = save.SaveFiles[file].Info()
+		fmt.Printf("%d. %s   (%s)\n", i+1, save.SaveFiles[file].Name(), fileInfo.ModTime().Format("15:04:05 02-01-2006"))
 	}
 	fmt.Print("\n")
 	return indexFile
@@ -123,7 +125,7 @@ func (Save) Start(game *Hangman, saveName string) bool {
 	var dataStr []byte
 	for {
 		if saveName == "" {
-			saveName = game.save.selectSave("")[0]
+			saveName = game.Save.selectSave("")[0]
 		}
 		if saveName != "exit" {
 			var errData error
@@ -135,7 +137,7 @@ func (Save) Start(game *Hangman, saveName string) bool {
 				break
 			} else {
 				fmt.Printf("%s is empty, please select another save\n", saveName)
-				game.save.delete(&game.save, saveName)
+				game.Save.delete(game.Save, saveName)
 				saveName = ""
 			}
 		} else {
@@ -149,7 +151,7 @@ func (Save) Start(game *Hangman, saveName string) bool {
 	if err != nil {
 		fmt.Println(err)
 	}
-	game.save.initSave(&game.save)
+	game.Save.InitSave(game.Save)
 	return true
 }
 
@@ -202,7 +204,7 @@ func (save Save) selectSave(msg string) []string {
 }
 
 func (Save) manage(game *Hangman) bool {
-	var selectedSave = game.save.selectSave("(add -d for delete, -l for load)")
+	var selectedSave = game.Save.selectSave("(add -d for delete, -l for load)")
 	var saveName, command = selectedSave[0], selectedSave[1]
 	if saveName != "exit" {
 		if command == "" {
@@ -234,10 +236,10 @@ func (Save) manage(game *Hangman) bool {
 			}
 		}
 		if command == "-d" {
-			game.save.delete(&game.save, saveName)
+			game.Save.delete(game.Save, saveName)
 			return false
 		} else if command == "-l" {
-			return game.save.Start(game, saveName)
+			return game.Save.Start(game, saveName)
 		} else {
 			fmt.Println("Incorrect save command")
 		}
@@ -252,6 +254,6 @@ func (Save) delete(save *Save, fileName string) {
 			fmt.Println(err)
 		}
 	}
-	save.saveFiles = save.initFiles()
+	save.initFiles(save)
 	fmt.Printf("%s deleted\n", fileName)
 }

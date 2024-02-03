@@ -19,7 +19,7 @@ type Hangman struct {
 	Checked        []string
 	Message        string
 	Status         int
-	save           Save
+	Save           *Save
 }
 
 var filepath, _ = os.Getwd()
@@ -52,16 +52,16 @@ func (Hangman) InitGame(game *Hangman, wordsFile string, lives int) {
 	game.Attempts = game.MaxAttempts
 	game.WordToFind = game.initWord(wordsFile)
 	game.Message = ""
+	game.Status = 0
 	if game.WordToFind != "" {
 		game.CorrectLetters = game.initCorrectLetters(game.WordToFind)
 		game.Checked = game.initChecked(game.WordToFind, game.CorrectLetters)
-
 	} else {
 		game.CorrectLetters = []bool{}
 		game.Checked = []string{}
 		game.Status = -3
 	}
-	game.save.initSave(&game.save)
+	game.Save.InitSave(game.Save)
 }
 
 func (game Hangman) initWord(file string) string {
@@ -118,8 +118,8 @@ func (game Hangman) initCorrectLetters(word string) []bool {
 		}
 	}
 
-	var nbrLettersRevealed = len(word)/2 - 1
-	var loop = 5
+	var nbrLettersRevealed = (len(word)-util.SliceBoolCount(correctLetters, true))/2 - 1
+	var loop = 50
 	for nbrLettersRevealed > 0 && loop > 0 {
 		j := rand.Intn(len(word))
 		char := string(word[j])
@@ -180,10 +180,11 @@ func (game Hangman) InitDiff() string {
 }
 
 func (Hangman) NewGame(game *Hangman) {
-	game.save.initSave(&game.save)
+	game.Save = new(Save)
+	game.Save.InitSave(game.Save)
 	var input string
 	for {
-		if len(game.save.saveFiles) > 0 {
+		if len(game.Save.SaveFiles) > 0 {
 			fmt.Print("1 : Manage saves\n2 : Start a new game\nWhat do you want to do ? ")
 			scanner := bufio.NewScanner(os.Stdin)
 			if scanner.Scan() {
@@ -196,7 +197,7 @@ func (Hangman) NewGame(game *Hangman) {
 				switch choice {
 				case 1:
 					fmt.Print("\n")
-					if game.save.manage(game) {
+					if game.Save.manage(game) {
 						return
 					}
 					break
@@ -387,18 +388,27 @@ func (Hangman) Command(game *Hangman, input string) int {
 		if len(input) > 6 {
 			saveName = input[6:]
 		}
-		game.Save(game, saveName)
-		return 2
+		if game.SaveGame(game, saveName) {
+			return 2
+		} else {
+			return 0
+		}
 	}
 
 	game.Message += fmt.Sprintln("Unknown command")
 	return 0
 }
 
-func (Hangman) Save(game *Hangman, saveName string) {
-	game.save.fileName = game.save.saveFileName(saveName)
-	game.save.initSave(&game.save)
-	game.save.Save(game)
+func (Hangman) SaveGame(game *Hangman, saveName string) bool {
+	game.Save.fileName = game.Save.saveFileName(saveName)
+	if game.Save.fileName != "" {
+		game.Save.InitSave(game.Save)
+		game.Save.Save(game)
+	} else {
+		game.Message += "Incorrect save name\n"
+		return false
+	}
+	return true
 }
 
 func (game Hangman) endGame() {

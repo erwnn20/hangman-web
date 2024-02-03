@@ -44,3 +44,13 @@ func ToByteList(str string) []byte {
 	}
 	return out
 }
+
+func SliceBoolCount(slice []bool, element bool) int {
+	var count = 0
+	for _, e := range slice {
+		if e == element {
+			count++
+		}
+	}
+	return count
+}

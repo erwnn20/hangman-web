@@ -2,22 +2,79 @@ package hangmanWeb
 
 import (
 	"fmt"
+	"hangman-web/util/languages"
 	"html/template"
 	"net/http"
 	"os"
+	"strings"
 )
 
-var data Web
+type Page struct {
+	game     *Web
+	dataInit bool
+	Lang     *languages.Languages
+}
+
+var data = Page{
+	game:     new(Web),
+	dataInit: false,
+	Lang:     &languages.English,
+}
+
+var (
+	// paths
+	homePath      = "/"
+	homeInputPath = "/home-input/"
+
+	difficultyPath      = "/diff/"
+	difficultyInputPath = "/diff-input/"
+
+	gamePath      = "/hangman/"
+	gameInputPath = "/game-input/"
+	gameSavePath  = "/game-save/"
+	newGamePath   = "/newGame/"
+
+	savePageInputPath = "/savePage-input/"
+	savePagePath      = "/savePage/"
+
+	langInputPath = "/lang-input/"
+	langPath      = "/lang/"
+
+	errorInputPath = "/error-input/"
+	errorPath      = "/error/"
+)
 
 func Play() {
-	data.initWeb(&data)
+
+	data.game.initWeb(data.game)
+	fmt.Println("serveur lancé")
 
 	// with js
 	//http.HandleFunc("/connws/", connWs)
 	//http.HandleFunc("/", render)
 
-	http.HandleFunc("/game-input/", server)
-	http.HandleFunc("/", game)
+	http.HandleFunc(homeInputPath, homeInput)
+	http.HandleFunc(homePath, home)
+
+	if !data.dataInit {
+		data.game.difficulty = ""
+		http.HandleFunc(difficultyInputPath, difficultyInput)
+		http.HandleFunc(difficultyPath, difficulty)
+	}
+
+	http.HandleFunc(newGamePath, newGame)
+	http.HandleFunc(gameInputPath, gameInput)
+	http.HandleFunc(gameSavePath, gameSave)
+	http.HandleFunc(gamePath, game)
+
+	http.HandleFunc(savePageInputPath, savePageInput)
+	http.HandleFunc(savePagePath, savePage)
+
+	http.HandleFunc(langInputPath, langInput)
+	http.HandleFunc(langPath, lang)
+
+	http.HandleFunc(errorInputPath, errorInput)
+	http.HandleFunc(errorPath, errorWeb)
 
 	rootDir, _ := os.Getwd()
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir(rootDir+"/util/assets"))))
@@ -29,6 +86,156 @@ func Play() {
 		return
 	}
 }
+
+func homeInput(w http.ResponseWriter, r *http.Request) {
+	input := r.FormValue("btn")
+	var path = errorPath
+
+	if input == "play" {
+		path = difficultyPath
+	}
+	if input == "saves" {
+		path = savePagePath
+	}
+	if input == "lang" {
+		path = langPath
+	}
+
+	fmt.Println(input, ":", path)
+	http.Redirect(w, r, path, http.StatusSeeOther)
+}
+
+func home(w http.ResponseWriter, r *http.Request) {
+
+	renderTemplate(w, "home", nil)
+}
+
+func difficultyInput(w http.ResponseWriter, r *http.Request) {
+	data.game.difficulty = r.FormValue("btn")
+	http.Redirect(w, r, difficultyPath, http.StatusSeeOther)
+}
+
+func difficulty(w http.ResponseWriter, r *http.Request) {
+	if data.game.difficulty != "" && !data.dataInit {
+		data.game.Lang = data.Lang
+		data.game.startGame(data.game)
+		data.dataInit = true
+		http.Redirect(w, r, gamePath, http.StatusSeeOther)
+	}
+	renderTemplate(w, "difficulty", nil)
+}
+
+func newGame(w http.ResponseWriter, r *http.Request) {
+	input := r.FormValue("btn")
+	var path = errorPath
+	if input == "newGame" {
+		data.dataInit = false
+		data.game.difficulty = ""
+		path = difficultyPath
+	}
+	if input == "exit" {
+		data.dataInit = false
+		data.game.difficulty = ""
+		path = homePath
+	}
+	http.Redirect(w, r, path, http.StatusSeeOther)
+}
+
+func gameInput(w http.ResponseWriter, r *http.Request) {
+	data.game.Input = r.FormValue("text")
+	if strings.HasPrefix(data.game.Input, "-save") {
+		data.game.SaveCommand = "-save"
+		data.game.Input = ""
+	}
+	http.Redirect(w, r, gamePath, http.StatusSeeOther)
+}
+
+func gameSave(w http.ResponseWriter, r *http.Request) {
+	data.game.SaveCommand = r.FormValue("btn")
+	input := r.FormValue("saveName")
+	if input != "" {
+		data.game.Input = fmt.Sprintf("-save %s", input)
+	}
+	http.Redirect(w, r, gamePath, http.StatusSeeOther)
+}
+
+func game(w http.ResponseWriter, _ *http.Request) {
+	data.game.makeChoice(data.game)
+	data.game.updateGame(data.game)
+
+	if data.game.Status != 0 {
+		data.game.endGame(data.game)
+	}
+
+	renderTemplate(w, "hangman", data.game)
+}
+
+func savePageInput(w http.ResponseWriter, r *http.Request) {
+	load := r.FormValue("load")
+	del := r.FormValue("del")
+	fmt.Printf("\"%s\":\"%s\"\n", load, del)
+	http.Redirect(w, r, savePagePath, http.StatusSeeOther)
+}
+
+func savePage(w http.ResponseWriter, r *http.Request) {
+	//if len(data.game.SaveList) > 0 {
+	//	println(data.game.SaveList)
+	//} else {
+	//	println("no list")
+	//}
+	data.game.updateSaveList(data.game)
+	renderTemplate(w, "save", data)
+}
+
+func langInput(w http.ResponseWriter, r *http.Request) {
+	input := r.FormValue("btn")
+
+	if input == "eng" {
+		data.Lang = &languages.English
+	}
+	if input == "fra" {
+		data.Lang = &languages.French
+	}
+	if input == "esp" {
+		data.Lang = &languages.Spanish
+	}
+
+	if input == "exit" {
+		http.Redirect(w, r, homePath, http.StatusSeeOther)
+	}
+	http.Redirect(w, r, langPath, http.StatusSeeOther)
+}
+
+func lang(w http.ResponseWriter, r *http.Request) {
+	renderTemplate(w, "lang", data)
+}
+
+func errorInput(w http.ResponseWriter, r *http.Request) {
+	input := r.FormValue("btn")
+	var path = errorPath
+	if input == "exit" {
+		data.dataInit = false
+		data.game.difficulty = ""
+		path = homePath
+	}
+	http.Redirect(w, r, path, http.StatusSeeOther)
+}
+
+func errorWeb(w http.ResponseWriter, _ *http.Request) {
+	renderTemplate(w, "error", nil)
+}
+
+func renderTemplate(writer http.ResponseWriter, file string, datas interface{}) {
+	rootDir, _ := os.Getwd()
+	tmpl, err := template.ParseGlob(rootDir + "/util/templates/*html")
+	if err != nil {
+		http.Error(writer, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	_ = tmpl.ExecuteTemplate(writer, file, datas)
+}
+
+// faire page d'accueil + page gestion de sauvegarde
 
 /*
 func connWs(w http.ResponseWriter, r *http.Request) {
@@ -76,32 +283,3 @@ func render(writer http.ResponseWriter, _ *http.Request) {
 	renderTemplate(writer, "index", nil)
 }
 */
-
-func renderTemplate(writer http.ResponseWriter, file string, datas interface{}) {
-	rootDir, _ := os.Getwd()
-	tmpl, err := template.ParseGlob(rootDir + "/util/templates/*html")
-	if err != nil {
-		http.Error(writer, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	_ = tmpl.ExecuteTemplate(writer, file, datas)
-}
-
-func server(w http.ResponseWriter, r *http.Request) {
-	data.Input = r.FormValue("text")
-	//fmt.Printf("choice : %s\n", data.Input)
-	http.Redirect(w, r, "/", http.StatusSeeOther)
-}
-
-func game(w http.ResponseWriter, r *http.Request) {
-	data.game.Message = ""
-
-	data.makeChoice(&data)
-	data.updateGame(&data)
-
-	if data.game.Status != 0 {
-		data.endGame(&data)
-	}
-
-	renderTemplate(w, "index", data)
-}

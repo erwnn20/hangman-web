@@ -1,0 +1,18 @@
+{{ define "home" }}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <form action="/home-input/">
+        <button name="btn" type="submit" value="play">Play</button>
+        <button name="btn" type="submit" value="saves">Saves</button>
+        <button name="btn" type="submit" value="lang">Language</button>
+    </form>
+</body>
+</html>
+{{end}}
