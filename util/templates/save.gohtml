@@ -9,21 +9,60 @@
 </head>
 <body>
     <h3>Save</h3>
-    {{ if .game.SaveList }}
-        {{ range .game.SaveList }}
-            <p>{{ . }}</p>
+    <div id="save-list">
+        
+        {{ if .SaveList }}
+            {{ range .SaveList }}
+                <div class="save-block">
+                    <h4 class="save-name">{{ . }}</h4>
+                    <div class="save-button">
+                        <form action="/savePage-input/">
+                            <button name="load" type="submit" value="{{ . }}">load</button>
+                        </form>
+                        <form action="/savePage-input/">
+                            <button name="del" type="submit" value="{{ . }}">delete</button>
+                        </form>
+                    </div>
+                </div>
+            {{end}}
+        {{ else }}
+            <p>no saves</p>
         {{end}}
-    {{ else }}
-        <p>no saves</p>
-    {{end}}
-    <!--
-    <form action="/savePage-input/">
-        <button name="load" type="submit" value="load">bouton</button>
-    </form>
-    <form action="/savePage-input/">
-        <button name="del" type="submit" value="save">bouton</button>
-    </form>
-    -->
+        
+        <form action="/savePage-input/">
+            <button name="btn" type="submit" value="exit">Exit</button>
+        </form>
+    </div>
+
+    <style>
+        #save-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .save-block {
+            background-color: rgba(65, 65, 65,0.5);
+            width: 100%;
+            height: 40px;
+            border-radius: 5px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .save-name {
+            margin-left: 10px;
+        }
+
+        .save-button {
+            display: flex;
+        }
+        .save-button form {
+            margin-right: 10px;
+        }
+    </style>
 </body>
 </html>
 {{end}}

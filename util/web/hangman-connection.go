@@ -131,9 +131,11 @@ func (Web) updateHangman(web *Web) {
 }
 
 func (Web) updateSaveList(web *Web) {
+	var saveList []string
 	for nameFile := range web.game.Save.SaveFiles {
-		util.ListAddS(&web.SaveList, nameFile)
+		util.ListAddS(&saveList, nameFile)
 	}
+	web.SaveList = saveList
 }
 
 func (Web) makeChoice(web *Web) {

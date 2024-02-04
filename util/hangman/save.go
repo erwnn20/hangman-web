@@ -137,7 +137,7 @@ func (Save) Start(game *Hangman, saveName string) bool {
 				break
 			} else {
 				fmt.Printf("%s is empty, please select another save\n", saveName)
-				game.Save.delete(game.Save, saveName)
+				game.Save.Delete(game.Save, saveName)
 				saveName = ""
 			}
 		} else {
@@ -236,7 +236,7 @@ func (Save) manage(game *Hangman) bool {
 			}
 		}
 		if command == "-d" {
-			game.Save.delete(game.Save, saveName)
+			game.Save.Delete(game.Save, saveName)
 			return false
 		} else if command == "-l" {
 			return game.Save.Start(game, saveName)
@@ -247,7 +247,7 @@ func (Save) manage(game *Hangman) bool {
 	return false
 }
 
-func (Save) delete(save *Save, fileName string) {
+func (Save) Delete(save *Save, fileName string) {
 	if fileName != "" {
 		err := os.Remove(filepath + "/util/saves/" + fileName)
 		if err != nil {
