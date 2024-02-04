@@ -11,16 +11,21 @@
     <h3>Save</h3>
     <div id="save-list">
         
-        {{ if .SaveList }}
-            {{ range .SaveList }}
+        {{ if . }}
+            {{ range . }}
                 <div class="save-block">
-                    <h4 class="save-name">{{ . }}</h4>
+                    <div class="save-infos">
+                        <h4 class="save-name">{{ .SaveName }}</h4>
+                        <p>{{ .Game.Word }}</p>
+                        <p>{{ .Game.Attempts.current }}/{{ .Game.Attempts.max }} remaining attempts</p>
+                        <img src="{{ .Game.HangmanPath }}" alt="{{ .Game.HangmanStatus }}"/>
+                    </div>
                     <div class="save-button">
                         <form action="/savePage-input/">
-                            <button name="load" type="submit" value="{{ . }}">load</button>
+                            <button name="load" type="submit" value="{{ .SaveName }}">load</button>
                         </form>
                         <form action="/savePage-input/">
-                            <button name="del" type="submit" value="{{ . }}">delete</button>
+                            <button name="del" type="submit" value="{{ .SaveName }}">delete</button>
                         </form>
                     </div>
                 </div>
@@ -52,8 +57,24 @@
             justify-content: space-between;
         }
 
-        .save-name {
+        .save-infos {
+            height: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             margin-left: 10px;
+            gap: 10px;
+            
+            /*width: 50%;
+            background-color: rgb(145, 0, 0);*/
+        }
+
+        .save-infos p {
+            font-size: x-small;
+        }
+        
+        .save-infos img {
+            height: 90%;
         }
 
         .save-button {

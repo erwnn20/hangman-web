@@ -38,7 +38,7 @@ func (Web) initWeb(web *Web) {
 }
 
 func (Web) startGame(web *Web) {
-	web.game.InitGame(web.game, fmt.Sprintf("%s-%s.txt", web.Lang.Diminutive, web.difficulty), 10)
+	web.game.InitGame(web.game /*fmt.Sprintf("%s-%s.txt", web.Lang.Diminutive, web.difficulty)*/, "words.txt", 10)
 	web.updateGame(web)
 }
 

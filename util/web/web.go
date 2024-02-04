@@ -173,7 +173,6 @@ func game(w http.ResponseWriter, _ *http.Request) {
 func savePageInput(w http.ResponseWriter, r *http.Request) {
 	load := r.FormValue("load")
 	del := r.FormValue("del")
-	fmt.Printf("\"%s\":\"%s\"\n", load, del)
 	if load != "" {
 		if data.gameWeb.game.Save.Start(data.gameWeb.game, load) {
 			data.gameWeb.updateGame(data.gameWeb)
@@ -193,7 +192,24 @@ func savePageInput(w http.ResponseWriter, r *http.Request) {
 
 func savePage(w http.ResponseWriter, r *http.Request) {
 	data.gameWeb.updateSaveList(data.gameWeb)
-	renderTemplate(w, "save", data.gameWeb)
+
+	type Page struct {
+		SaveName string
+		Game     Web
+	}
+
+	var savepage []Page
+	var temp Page
+
+	for _, save := range data.gameWeb.SaveList {
+		temp.SaveName = save
+		temp.Game.initWeb(&temp.Game)
+		temp.Game.game.Save.Start(temp.Game.game, save)
+		temp.Game.updateGame(&temp.Game)
+		savepage = append(savepage, temp)
+	}
+
+	renderTemplate(w, "save", savepage)
 }
 
 func langInput(w http.ResponseWriter, r *http.Request) {
