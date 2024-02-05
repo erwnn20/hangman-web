@@ -14,7 +14,7 @@ type Web struct {
 	//
 	Lang        *languages.Languages
 	difficulty  string
-	SaveCommand string
+	SaveCommand map[string]string
 	//
 	Status        int
 	Attempts      map[string]int
@@ -32,13 +32,14 @@ type Web struct {
 func (Web) initWeb(web *Web) {
 	web.game = new(hangman.Hangman)
 	web.Attempts = make(map[string]int)
+	web.SaveCommand = make(map[string]string)
 	web.game.Save = new(hangman.Save)
 	web.game.Save.InitSave(web.game.Save)
 	web.updateGame(web)
 }
 
 func (Web) startGame(web *Web) {
-	web.game.InitGame(web.game /*fmt.Sprintf("%s-%s.txt", web.Lang.Diminutive, web.difficulty)*/, "words.txt", 10)
+	web.game.InitGame(web.game, fmt.Sprintf("%s-%s.txt", web.Lang.Diminutive, web.difficulty) /*"words.txt"*/, 10)
 	web.updateGame(web)
 }
 
@@ -150,7 +151,7 @@ func (Web) makeChoice(web *Web) {
 			web.game.Message += fmt.Sprintf("\"%s\" has already been tried\n", strings.ToUpper(input))
 		}
 	} else if input[0] == '-' {
-		web.game.Status = web.game.Command(web.game, input)
+		web.game.Status = web.game.CommandWeb(web.game, input)
 	} else if len(input) == 1 {
 		if strings.Contains(web.game.WordToFind, input) {
 			var time = 0
@@ -175,10 +176,6 @@ func (Web) makeChoice(web *Web) {
 			util.ListAddS(&web.game.Checked, input)
 		}
 	}
-}
-
-func (Web) command(input string) {
-
 }
 
 func (web Web) revealWord() string {

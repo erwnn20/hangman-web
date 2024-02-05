@@ -448,3 +448,76 @@ func (game Hangman) endGame() {
 		break
 	}
 }
+
+// for web
+
+func (Hangman) CommandWeb(game *Hangman, input string) int {
+	if input == "-test" {
+		game.Message += fmt.Sprintln("Test command")
+		return -2
+	}
+
+	if len(input) >= 5 && (input == "-save" || input[:6] == "-save ") {
+		var saveName string
+		if len(input) > 6 {
+			saveName = input[6:]
+		}
+		if game.SaveGameWeb(game, saveName) {
+			return 2
+		} else {
+			return 0
+		}
+	}
+
+	game.Message += fmt.Sprintln("Unknown command")
+	return 0
+}
+
+func (Hangman) SaveGameWeb(game *Hangman, saveName string) bool {
+	game.Save.fileName = game.Save.saveFileNameWeb(saveName)
+	if game.Save.fileName != "" {
+		game.Save.InitSave(game.Save)
+		game.Save.Save(game)
+	} else {
+		game.Message += "Incorrect save name\n"
+		return false
+	}
+	return true
+}
+
+func (save Save) saveFileNameWeb(saveName string) string {
+	if saveName != "" {
+		save.fileName = util.SuffixTxtFile(saveName)
+		if !save.checkFileNameWeb() {
+			return ""
+		}
+	}
+	for save.fileName == "" {
+		fmt.Print("Save name : ")
+		scanner := bufio.NewScanner(os.Stdin)
+		if scanner.Scan() {
+			save.fileName = util.SuffixTxtFile(scanner.Text())
+		}
+		if !save.checkFileNameWeb() {
+			save.fileName = ""
+		}
+	}
+	return save.fileName
+}
+
+func (save Save) checkFileNameWeb() bool {
+	// check if fileName is empty
+	if len(save.fileName) <= 4 {
+		return false
+	}
+
+	// check if fileName contain incorrect character
+	charErr := "\\/:*?\"<>|"
+	for _, i := range charErr {
+		if strings.Contains(save.fileName, string(i)) {
+			fmt.Printf("the name of the save cannot contain the following characters : %s\n", charErr)
+			return false
+		}
+	}
+	return true
+}

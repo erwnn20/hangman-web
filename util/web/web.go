@@ -2,16 +2,19 @@ package hangmanWeb
 
 import (
 	"fmt"
+	"hangman-web/util"
 	"hangman-web/util/languages"
 	"html/template"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 )
 
 type Page struct {
 	gameWeb  *Web
 	dataInit bool
+	saveName string
 	Lang     *languages.Languages
 }
 
@@ -142,19 +145,30 @@ func newGame(w http.ResponseWriter, r *http.Request) {
 func gameInput(w http.ResponseWriter, r *http.Request) {
 	data.gameWeb.Input = r.FormValue("text")
 	if strings.HasPrefix(data.gameWeb.Input, "-save") {
-		data.gameWeb.SaveCommand = "-save"
+		data.gameWeb.SaveCommand["save"] = "-save"
 		data.gameWeb.Input = ""
 	}
 	http.Redirect(w, r, gamePath, http.StatusSeeOther)
 }
 
 func gameButtons(w http.ResponseWriter, r *http.Request) {
-	data.gameWeb.SaveCommand = r.FormValue("btn")
+	crush := r.FormValue("crush")
+	data.gameWeb.SaveCommand["save"] = r.FormValue("btn")
+	data.gameWeb.SaveCommand["error"] = ""
 	saveName := r.FormValue("saveName")
 	if saveName != "" {
-		data.gameWeb.Input = fmt.Sprintf("-save %s", saveName)
+		data.saveName = saveName
+		if !slices.Contains(data.gameWeb.SaveList, util.SuffixTxtFile(saveName)) {
+			data.gameWeb.Input = fmt.Sprintf("-save %s", saveName)
+			data.gameWeb.SaveCommand["error"] = ""
+		} else {
+			data.gameWeb.SaveCommand["save"] = ""
+			data.gameWeb.SaveCommand["error"] = "1"
+		}
+	} else if crush == "crush" {
+		data.gameWeb.Input = fmt.Sprintf("-save %s", data.saveName)
+		data.gameWeb.SaveCommand["error"] = ""
 	}
-	fmt.Println(data.gameWeb.SaveCommand)
 	http.Redirect(w, r, gamePath, http.StatusSeeOther)
 }
 
@@ -263,7 +277,6 @@ func renderTemplate(writer http.ResponseWriter, file string, datas interface{}) 
 }
 
 // faire diff text pour les langues
-// voir si les variables dans game peuvent etre mise dans gameInput et del data.gameWeb.Input
 
 /*
 func connWs(w http.ResponseWriter, r *http.Request) {
