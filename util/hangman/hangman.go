@@ -487,7 +487,7 @@ func (Hangman) SaveGameWeb(game *Hangman, saveName string) bool {
 
 func (save Save) saveFileNameWeb(saveName string) string {
 	if saveName != "" {
-		save.fileName = util.SuffixTxtFile(saveName)
+		save.fileName = util.SuffixJsonFile(saveName)
 		if !save.checkFileNameWeb() {
 			return ""
 		}
@@ -496,7 +496,7 @@ func (save Save) saveFileNameWeb(saveName string) string {
 		fmt.Print("Save name : ")
 		scanner := bufio.NewScanner(os.Stdin)
 		if scanner.Scan() {
-			save.fileName = util.SuffixTxtFile(scanner.Text())
+			save.fileName = util.SuffixJsonFile(scanner.Text())
 		}
 		if !save.checkFileNameWeb() {
 			save.fileName = ""
@@ -507,7 +507,7 @@ func (save Save) saveFileNameWeb(saveName string) string {
 
 func (save Save) checkFileNameWeb() bool {
 	// check if fileName is empty
-	if len(save.fileName) <= 4 {
+	if len(save.fileName) <= len(".json") {
 		return false
 	}
 

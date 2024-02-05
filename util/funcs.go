@@ -35,6 +35,13 @@ func SuffixTxtFile(fileName string) string {
 	return fileName
 }
 
+func SuffixJsonFile(fileName string) string {
+	if !strings.HasSuffix(fileName, ".json") {
+		fileName += ".json"
+	}
+	return fileName
+}
+
 func ToByteList(str string) []byte {
 	var dataStr = strings.Split(str[1:len(str)-1], " ")
 	var out []byte
