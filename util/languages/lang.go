@@ -54,14 +54,14 @@ var French = Languages{
 		"playBtn":     "Jouer",
 		"savePageBtn": "Sauvegardes",
 		"langPageBtn": "Langues",
-		"exitBtn":     "Retour",
+		"exitBtn":     "Quitter",
 
-		"diffPageTitle": "Difficultés",
+		"diffPageTitle": "Difficulté",
 		"diff0":         "Facile",
-		"diff1":         "Normale",
+		"diff1":         "Moyen",
 		"diff2":         "Difficile",
 
-		"newGameBtn": "Nouvelle partie",
+		"newGameBtn": "Nouvelle Partie",
 
 		"attemptsTxt":  " tentatives restantes",
 		"saveNameTxt":  "Nom de la Sauvegarde",
@@ -73,12 +73,12 @@ var French = Languages{
 		"saveBtn":   "Sauvegarder",
 
 		"letterTriedTxt": "Lettres essayées",
-		"wordsTriedTxt":  "Mots essayées",
+		"wordsTriedTxt":  "Mots essayés",
 
 		"savePageTitle": "Sauvegardes",
 		"noSaveTxt":     "Aucune sauvegarde",
 
-		"langPageTitle":  "Langues",
+		"langPageTitle":  "Langue",
 		"currentLangTxt": "actuelle",
 
 		"error": "Erreur",
@@ -90,35 +90,35 @@ var Spanish = Languages{
 	ImgPath:    "/resources/flag-esp.png",
 	Diminutive: "esp",
 	Words: map[string]string{
-		"playBtn":     "Play",
-		"savePageBtn": "Saves",
-		"langPageBtn": "Languages",
-		"exitBtn":     "Exit",
+		"playBtn":     "Jugar",
+		"savePageBtn": "Guardados",
+		"langPageBtn": "Idiomas",
+		"exitBtn":     "Salir",
 
-		"diffPageTitle": "Difficulty",
-		"diff0":         "Easy",
-		"diff1":         "Mid",
-		"diff2":         "Hard",
+		"diffPageTitle": "Dificultad",
+		"diff0":         "Fácil",
+		"diff1":         "Intermedio",
+		"diff2":         "Difícil",
 
-		"newGameBtn": "New Game",
+		"newGameBtn": "Nuevo Juego",
 
-		"attemptsTxt":  " remaining attempts",
-		"saveNameTxt":  "Save Name",
-		"backBtn":      "Back",
-		"saveErrorTxt": "This save already exist !",
-		"crushBtn":     "Crush",
+		"attemptsTxt":  " intentos restantes",
+		"saveNameTxt":  "Nombre de Guardado",
+		"backBtn":      "Volver",
+		"saveErrorTxt": "¡Este guardado ya existe!",
+		"crushBtn":     "Aplastar",
 
-		"choiceTxt": "Choice",
-		"saveBtn":   "Save",
+		"choiceTxt": "Elección",
+		"saveBtn":   "Guardar",
 
-		"letterTriedTxt": "Letter tried",
-		"wordsTriedTxt":  "Words tried",
+		"letterTriedTxt": "Letras intentadas",
+		"wordsTriedTxt":  "Palabras intentadas",
 
-		"savePageTitle": "Saves",
-		"noSaveTxt":     "No save",
+		"savePageTitle": "Guardados",
+		"noSaveTxt":     "Sin guardados",
 
-		"langPageTitle":  "Language",
-		"currentLangTxt": "current",
+		"langPageTitle":  "Idioma",
+		"currentLangTxt": "actual",
 
 		"error": "Error",
 	},

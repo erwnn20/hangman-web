@@ -286,7 +286,6 @@ func renderTemplate(writer http.ResponseWriter, file string, datas interface{}) 
 }
 
 // faire diff text pour les langues
-//gerer saves en json plutot qu'en txt
 
 /*
 func connWs(w http.ResponseWriter, r *http.Request) {
