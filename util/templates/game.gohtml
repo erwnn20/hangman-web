@@ -33,44 +33,43 @@
             <p id="endGame">{{ .EndGame }}</p>
 
             <form action="/newGame/">
-                <button name="btn" type="submit" value="newGame">New game</button>
-                <button name="btn" type="submit" value="exit">Exit</button>
+                <button name="btn" type="submit" value="newGame">{{ .Lang.Words.newGameBtn }}</button>
+                <button name="btn" type="submit" value="exit">{{ .Lang.Words.exitBtn }}</button>
             </form>
         </div>
     {{ else }}
         <div id="game">
-            <h4 id="attempts">{{ .Attempts.current }}/{{ .Attempts.max }} remaining attempts</h4>
+            <h4 id="attempts">{{ .Attempts.current }}/{{ .Attempts.max }} {{ .Lang.Words.attemptsTxt }}</h4>
                 <p>
                     {{ if .SaveCommand.save }}
                         <form action="/game-buttons/">
-                            <label>Save Name : </label>
+                            <label>{{ .Lang.Words.saveNameTxt }} : </label>
                             <input type="text" id="saveName" name="saveName"/>
-                            <button name="btn" type="submit" value="">Back</button>
+                            <button name="btn" type="submit" value="">{{ .Lang.Words.backBtn }}</button>
                         </form>
                     {{ else if .SaveCommand.error }}
-                        error
                         <form action="/game-buttons/">
-                            <label>This save already exist ! </label>
-                            <button name="crush" type="submit" value="crush">Crush</button>
-                            <button name="btn" type="submit" value="">Back</button>
+                            <label>{{ .Lang.Words.saveErrorTxt }}</label>
+                            <button name="crush" type="submit" value="crush">{{ .Lang.Words.crushBtn }}</button>
+                            <button name="btn" type="submit" value="">{{ .Lang.Words.backBtn }}</button>
                         </form>
                     {{ else }}
                     <form action="/game-input/">
-                        <label>Choice :</label>
+                        <label>{{ .Lang.Words.choiceTxt }} :</label>
                         <input type="text" id="text" name="text"/>
                     </form> 
                     <form action="/game-buttons/">
                         <label></label>
-                            <button name="btn" type="submit" value="-save">SAVE</button>
+                            <button name="btn" type="submit" value="-save">{{ .Lang.Words.saveBtn }}</button>
                     </form>
                     {{end}}
                 </p>
            
             {{ if .TriedLetters}}
-                <h5 id="triedLetters">{{ .TriedLetters }}</h5>
+                <h5 id="triedLetters">{{ .Lang.Words.letterTriedTxt }} : {{ .TriedLetters }}</h5>
             {{end}}
             {{ if .TriedWords }}
-                <h5 id="triedWords">{{ .TriedWords }}</h5>
+                <h5 id="triedWords">{{ .Lang.Words.wordsTriedTxt }} : {{ .TriedWords }}</h5>
             {{end}}
             <h4 id="message">{{ .Message }}</h4>
         </div>

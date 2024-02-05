@@ -87,7 +87,6 @@ func (Web) updateTried(web *Web) {
 
 	var tried string
 	if len(letterTried) > 0 {
-		tried += "Letter tried : "
 		for i, l := range letterTried {
 			tried += l
 			if i != len(letterTried)-1 {
@@ -99,7 +98,6 @@ func (Web) updateTried(web *Web) {
 	tried = ""
 
 	if len(wordTried) > 0 {
-		tried += "\nWords tried : "
 		for i, l := range wordTried {
 			tried += l
 			if i != len(wordTried)-1 {

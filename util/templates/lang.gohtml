@@ -8,8 +8,8 @@
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <h2>Language</h2>
-    <p>current : {{ .Lang.Name }}</p>
+    <h2>{{ .Words.langPageTitle }}</h2>
+    <p>{{ .Words.currentLangTxt }} : {{ .Name }}</p>
     <form action="/lang-input/" >
         <button name="btn" type="submit" value="eng" class="lang-button">
             <img src="/resources/flag-eng.png" alt="english">

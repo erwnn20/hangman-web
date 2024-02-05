@@ -8,36 +8,6 @@
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <h3>Save</h3>
-    <div id="save-list">
-        
-        {{ if . }}
-            {{ range . }}
-                <div class="save-block">
-                    <div class="save-infos">
-                        <h4 class="save-name">{{ .SaveName }}</h4>
-                        <p>{{ .Game.Word }}</p>
-                        <p>{{ .Game.Attempts.current }}/{{ .Game.Attempts.max }} remaining attempts</p>
-                        <img src="{{ .Game.HangmanPath }}" alt="{{ .Game.HangmanStatus }}"/>
-                    </div>
-                    <div class="save-button">
-                        <form action="/savePage-input/">
-                            <button name="load" type="submit" value="{{ .SaveName }}">load</button>
-                        </form>
-                        <form action="/savePage-input/">
-                            <button name="del" type="submit" value="{{ .SaveName }}">delete</button>
-                        </form>
-                    </div>
-                </div>
-            {{end}}
-        {{ else }}
-            <p>no saves</p>
-        {{end}}
-        
-        <form action="/savePage-input/">
-            <button name="btn" type="submit" value="exit">Exit</button>
-        </form>
-    </div>
 
     <style>
         #save-list {
@@ -84,6 +54,38 @@
             margin-right: 10px;
         }
     </style>
+
+    <h3>{{ .Lang.Words.savePageTitle }}</h3>
+
+    <div id="save-list">
+        {{ if .SavePage }}
+            {{ range .SavePage }}
+                <div class="save-block">
+                    <div class="save-infos">
+                        <h4 class="save-name">{{ .SaveName }}</h4>
+                        <p>{{ .Game.Word }}</p>
+                        <p>{{ .Game.Attempts.current }}/{{ .Game.Attempts.max }} {{ .Lang.Words.attemptsTxt }}</p>
+                        <img src="{{ .Game.HangmanPath }}" alt="{{ .Game.HangmanStatus }}"/>
+                    </div>
+                    <div class="save-button">
+                        <form action="/savePage-input/">
+                            <button name="load" type="submit" value="{{ .SaveName }}">load</button>
+                        </form>
+                        <form action="/savePage-input/">
+                            <button name="del" type="submit" value="{{ .SaveName }}">delete</button>
+                        </form>
+                    </div>
+                </div>
+            {{end}}
+        {{ else }}
+            <p>{{ .Lang.Words.noSaveTxt }}</p>
+        {{end}}
+        
+        <form action="/savePage-input/">
+            <button name="btn" type="submit" value="exit">{{ .Lang.Words.exitBtn }}</button>
+        </form>
+    </div>
+    
 </body>
 </html>
 {{end}}

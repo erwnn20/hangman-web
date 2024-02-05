@@ -4,15 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Hangman</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
     <h1>Hangman Web</h1>
     <form action="/home-input/">
-        <button name="btn" type="submit" value="play">Play</button>
-        <button name="btn" type="submit" value="saves">Saves</button>
-        <button name="btn" type="submit" value="lang">Language</button>
+        <button name="btn" type="submit" value="play">{{ .Words.playBtn }}</button>
+        <button name="btn" type="submit" value="saves">{{ .Words.savePageBtn }}</button>
+        <button name="btn" type="submit" value="lang">{{ .Words.langPageBtn }}</button>
     </form>
 </body>
 </html>

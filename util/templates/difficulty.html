@@ -10,11 +10,11 @@
 <body>
     <body>
 
-        <h4>Difficulty</h4>
+        <h4>{{ .Words.diffPageTitle }}</h4>
         <form action="/diff-input/">
-            <button name="btn" type="submit" value="0">easy</button>
-            <button name="btn" type="submit" value="1">mid</button>
-            <button name="btn" type="submit" value="2">hard</button>
+            <button name="btn" type="submit" value="0">{{ .Words.diff0 }}</button>
+            <button name="btn" type="submit" value="1">{{ .Words.diff1 }}</button>
+            <button name="btn" type="submit" value="2">{{ .Words.diff2 }}</button>
         </form>
         
     </body>

@@ -12,14 +12,14 @@ import (
 )
 
 type Page struct {
-	gameWeb  *Web
+	GameWeb  *Web
 	dataInit bool
 	saveName string
 	Lang     *languages.Languages
 }
 
 var data = Page{
-	gameWeb:  new(Web),
+	GameWeb:  new(Web),
 	dataInit: false,
 	Lang:     &languages.English,
 }
@@ -48,8 +48,8 @@ var (
 )
 
 func Play() {
-	data.gameWeb.Lang = data.Lang
-	data.gameWeb.initWeb(data.gameWeb)
+	data.GameWeb.Lang = data.Lang
+	data.GameWeb.initWeb(data.GameWeb)
 	fmt.Println("serveur lancé")
 
 	// with js
@@ -60,7 +60,7 @@ func Play() {
 	http.HandleFunc(homePath, home)
 
 	if !data.dataInit {
-		data.gameWeb.difficulty = ""
+		data.GameWeb.difficulty = ""
 		http.HandleFunc(difficultyInputPath, difficultyInput)
 		http.HandleFunc(difficultyPath, difficulty)
 	}
@@ -108,22 +108,22 @@ func homeInput(w http.ResponseWriter, r *http.Request) {
 }
 
 func home(w http.ResponseWriter, r *http.Request) {
-	renderTemplate(w, "home", nil)
+	renderTemplate(w, "home", data.Lang)
 }
 
 func difficultyInput(w http.ResponseWriter, r *http.Request) {
-	data.gameWeb.difficulty = r.FormValue("btn")
+	data.GameWeb.difficulty = r.FormValue("btn")
 	http.Redirect(w, r, difficultyPath, http.StatusSeeOther)
 }
 
 func difficulty(w http.ResponseWriter, r *http.Request) {
-	if data.gameWeb.difficulty != "" && !data.dataInit {
-		data.gameWeb.Lang = data.Lang
-		data.gameWeb.startGame(data.gameWeb)
+	if data.GameWeb.difficulty != "" && !data.dataInit {
+		data.GameWeb.Lang = data.Lang
+		data.GameWeb.startGame(data.GameWeb)
 		data.dataInit = true
 		http.Redirect(w, r, gamePath, http.StatusSeeOther)
 	}
-	renderTemplate(w, "difficulty", nil)
+	renderTemplate(w, "difficulty", data.Lang)
 }
 
 func newGame(w http.ResponseWriter, r *http.Request) {
@@ -131,57 +131,57 @@ func newGame(w http.ResponseWriter, r *http.Request) {
 	var path = errorPath
 	if input == "newGame" {
 		data.dataInit = false
-		data.gameWeb.difficulty = ""
+		data.GameWeb.difficulty = ""
 		path = difficultyPath
 	}
 	if input == "exit" {
 		data.dataInit = false
-		data.gameWeb.difficulty = ""
+		data.GameWeb.difficulty = ""
 		path = homePath
 	}
 	http.Redirect(w, r, path, http.StatusSeeOther)
 }
 
 func gameInput(w http.ResponseWriter, r *http.Request) {
-	data.gameWeb.Input = r.FormValue("text")
-	if strings.HasPrefix(data.gameWeb.Input, "-save") {
-		data.gameWeb.SaveCommand["save"] = "-save"
-		data.gameWeb.Input = ""
+	data.GameWeb.Input = r.FormValue("text")
+	if strings.HasPrefix(data.GameWeb.Input, "-save") {
+		data.GameWeb.SaveCommand["save"] = "-save"
+		data.GameWeb.Input = ""
 	}
 	http.Redirect(w, r, gamePath, http.StatusSeeOther)
 }
 
 func gameButtons(w http.ResponseWriter, r *http.Request) {
 	crush := r.FormValue("crush")
-	data.gameWeb.SaveCommand["save"] = r.FormValue("btn")
-	data.gameWeb.SaveCommand["error"] = ""
+	data.GameWeb.SaveCommand["save"] = r.FormValue("btn")
+	data.GameWeb.SaveCommand["error"] = ""
 	saveName := r.FormValue("saveName")
 	if saveName != "" {
 		data.saveName = saveName
-		if !slices.Contains(data.gameWeb.SaveList, util.SuffixTxtFile(saveName)) {
-			data.gameWeb.Input = fmt.Sprintf("-save %s", saveName)
-			data.gameWeb.SaveCommand["error"] = ""
+		if !slices.Contains(data.GameWeb.SaveList, util.SuffixJsonFile(saveName)) {
+			data.GameWeb.Input = fmt.Sprintf("-save %s", saveName)
+			data.GameWeb.SaveCommand["error"] = ""
 		} else {
-			data.gameWeb.SaveCommand["save"] = ""
-			data.gameWeb.SaveCommand["error"] = "1"
+			data.GameWeb.SaveCommand["save"] = ""
+			data.GameWeb.SaveCommand["error"] = "1"
 		}
 	} else if crush == "crush" {
-		data.gameWeb.Input = fmt.Sprintf("-save %s", data.saveName)
-		data.gameWeb.SaveCommand["error"] = ""
+		data.GameWeb.Input = fmt.Sprintf("-save %s", data.saveName)
+		data.GameWeb.SaveCommand["error"] = ""
 	}
 	http.Redirect(w, r, gamePath, http.StatusSeeOther)
 }
 
 func game(w http.ResponseWriter, _ *http.Request) {
 
-	data.gameWeb.makeChoice(data.gameWeb)
-	data.gameWeb.updateGame(data.gameWeb)
+	data.GameWeb.makeChoice(data.GameWeb)
+	data.GameWeb.updateGame(data.GameWeb)
 
-	if data.gameWeb.Status != 0 {
-		data.gameWeb.endGame(data.gameWeb)
+	if data.GameWeb.Status != 0 {
+		data.GameWeb.endGame(data.GameWeb)
 	}
 
-	renderTemplate(w, "hangman", data.gameWeb)
+	renderTemplate(w, "hangman", data.GameWeb)
 }
 
 func savePageInput(w http.ResponseWriter, r *http.Request) {
@@ -189,13 +189,13 @@ func savePageInput(w http.ResponseWriter, r *http.Request) {
 	del := r.FormValue("del")
 	var path = savePagePath
 	if load != "" {
-		if data.gameWeb.game.Save.Start(data.gameWeb.game, load) {
-			data.gameWeb.updateGame(data.gameWeb)
+		if data.GameWeb.game.Save.Start(data.GameWeb.game, load) {
+			data.GameWeb.updateGame(data.GameWeb)
 			path = gamePath
 		}
 	}
 	if del != "" {
-		data.gameWeb.game.Save.Delete(data.gameWeb.game.Save, del)
+		data.GameWeb.game.Save.Delete(data.GameWeb.game.Save, del)
 	}
 
 	input := r.FormValue("btn")
@@ -206,25 +206,34 @@ func savePageInput(w http.ResponseWriter, r *http.Request) {
 }
 
 func savePage(w http.ResponseWriter, r *http.Request) {
-	data.gameWeb.updateSaveList(data.gameWeb)
+	data.GameWeb.updateSaveList(data.GameWeb)
 
 	type Page struct {
 		SaveName string
 		Game     Web
+		Lang     *languages.Languages
 	}
 
-	var savepage []Page
+	type sendData struct {
+		SavePage []Page
+		Lang     *languages.Languages
+	}
+
+	var output = sendData{
+		Lang: data.Lang,
+	}
 	var temp Page
 
-	for _, save := range data.gameWeb.SaveList {
+	for _, save := range data.GameWeb.SaveList {
 		temp.SaveName = save
+		temp.Lang = output.Lang
 		temp.Game.initWeb(&temp.Game)
 		temp.Game.game.Save.Start(temp.Game.game, save)
 		temp.Game.updateGame(&temp.Game)
-		savepage = append(savepage, temp)
+		output.SavePage = append(output.SavePage, temp)
 	}
 
-	renderTemplate(w, "save", savepage)
+	renderTemplate(w, "save", output)
 }
 
 func langInput(w http.ResponseWriter, r *http.Request) {
@@ -248,7 +257,7 @@ func langInput(w http.ResponseWriter, r *http.Request) {
 }
 
 func lang(w http.ResponseWriter, r *http.Request) {
-	renderTemplate(w, "lang", data)
+	renderTemplate(w, "lang", data.Lang)
 }
 
 func errorInput(w http.ResponseWriter, r *http.Request) {
@@ -256,14 +265,14 @@ func errorInput(w http.ResponseWriter, r *http.Request) {
 	var path = errorPath
 	if input == "exit" {
 		data.dataInit = false
-		data.gameWeb.difficulty = ""
+		data.GameWeb.difficulty = ""
 		path = homePath
 	}
 	http.Redirect(w, r, path, http.StatusSeeOther)
 }
 
 func errorWeb(w http.ResponseWriter, _ *http.Request) {
-	renderTemplate(w, "error", nil)
+	renderTemplate(w, "error", data.Lang)
 }
 
 func renderTemplate(writer http.ResponseWriter, file string, datas interface{}) {
@@ -277,6 +286,7 @@ func renderTemplate(writer http.ResponseWriter, file string, datas interface{}) 
 }
 
 // faire diff text pour les langues
+//gerer saves en json plutot qu'en txt
 
 /*
 func connWs(w http.ResponseWriter, r *http.Request) {
