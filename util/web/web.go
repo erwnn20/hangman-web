@@ -29,10 +29,10 @@ var (
 	difficultyPath      = "/diff/"
 	difficultyInputPath = "/diff-input/"
 
-	gamePath      = "/hangman/"
-	gameInputPath = "/game-input/"
-	gameSavePath  = "/game-save/"
-	newGamePath   = "/newGame/"
+	gamePath        = "/hangman/"
+	gameInputPath   = "/game-input/"
+	gameButtonsPath = "/game-buttons/"
+	newGamePath     = "/newGame/"
 
 	savePageInputPath = "/savePage-input/"
 	savePagePath      = "/savePage/"
@@ -45,7 +45,6 @@ var (
 )
 
 func Play() {
-
 	data.gameWeb.Lang = data.Lang
 	data.gameWeb.initWeb(data.gameWeb)
 	fmt.Println("serveur lancé")
@@ -65,7 +64,7 @@ func Play() {
 
 	http.HandleFunc(newGamePath, newGame)
 	http.HandleFunc(gameInputPath, gameInput)
-	http.HandleFunc(gameSavePath, gameSave)
+	http.HandleFunc(gameButtonsPath, gameButtons)
 	http.HandleFunc(gamePath, game)
 
 	http.HandleFunc(savePageInputPath, savePageInput)
@@ -149,12 +148,13 @@ func gameInput(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, gamePath, http.StatusSeeOther)
 }
 
-func gameSave(w http.ResponseWriter, r *http.Request) {
+func gameButtons(w http.ResponseWriter, r *http.Request) {
 	data.gameWeb.SaveCommand = r.FormValue("btn")
-	input := r.FormValue("saveName")
-	if input != "" {
-		data.gameWeb.Input = fmt.Sprintf("-save %s", input)
+	saveName := r.FormValue("saveName")
+	if saveName != "" {
+		data.gameWeb.Input = fmt.Sprintf("-save %s", saveName)
 	}
+	fmt.Println(data.gameWeb.SaveCommand)
 	http.Redirect(w, r, gamePath, http.StatusSeeOther)
 }
 
@@ -173,10 +173,11 @@ func game(w http.ResponseWriter, _ *http.Request) {
 func savePageInput(w http.ResponseWriter, r *http.Request) {
 	load := r.FormValue("load")
 	del := r.FormValue("del")
+	var path = savePagePath
 	if load != "" {
 		if data.gameWeb.game.Save.Start(data.gameWeb.game, load) {
 			data.gameWeb.updateGame(data.gameWeb)
-			http.Redirect(w, r, gamePath, http.StatusSeeOther)
+			path = gamePath
 		}
 	}
 	if del != "" {
@@ -185,9 +186,9 @@ func savePageInput(w http.ResponseWriter, r *http.Request) {
 
 	input := r.FormValue("btn")
 	if input == "exit" {
-		http.Redirect(w, r, homePath, http.StatusSeeOther)
+		path = homePath
 	}
-	http.Redirect(w, r, savePagePath, http.StatusSeeOther)
+	http.Redirect(w, r, path, http.StatusSeeOther)
 }
 
 func savePage(w http.ResponseWriter, r *http.Request) {
@@ -214,6 +215,7 @@ func savePage(w http.ResponseWriter, r *http.Request) {
 
 func langInput(w http.ResponseWriter, r *http.Request) {
 	input := r.FormValue("btn")
+	var path = langPath
 
 	if input == "eng" {
 		data.Lang = &languages.English
@@ -226,9 +228,9 @@ func langInput(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if input == "exit" {
-		http.Redirect(w, r, homePath, http.StatusSeeOther)
+		path = homePath
 	}
-	http.Redirect(w, r, langPath, http.StatusSeeOther)
+	http.Redirect(w, r, path, http.StatusSeeOther)
 }
 
 func lang(w http.ResponseWriter, r *http.Request) {

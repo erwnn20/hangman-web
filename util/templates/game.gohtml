@@ -42,16 +42,17 @@
             <h4 id="attempts">{{ .Attempts.current }}/{{ .Attempts.max }} remaining attempts</h4>
                 <p>
                     {{ if .SaveCommand }}
-                        <form action="/game-save/">
+                        <form action="/game-buttons/">
                             <label>Save Name : </label>
                             <input type="text" id="saveName" name="saveName"/>
+                            <button name="btn" type="submit" value="">Back</button>
                         </form>
                     {{ else }}
                     <form action="/game-input/">
                         <label>Choice :</label>
                         <input type="text" id="text" name="text"/>
                     </form> 
-                    <form action="/game-save/">
+                    <form action="/game-buttons/">
                         <label></label>
                             <button name="btn" type="submit" value="-save">SAVE</button>
                     </form>
