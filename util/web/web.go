@@ -107,7 +107,7 @@ func homeInput(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, path, http.StatusSeeOther)
 }
 
-func home(w http.ResponseWriter, r *http.Request) {
+func home(w http.ResponseWriter, _ *http.Request) {
 	renderTemplate(w, "home", data.Lang)
 }
 
@@ -205,7 +205,7 @@ func savePageInput(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, path, http.StatusSeeOther)
 }
 
-func savePage(w http.ResponseWriter, r *http.Request) {
+func savePage(w http.ResponseWriter, _ *http.Request) {
 	data.GameWeb.updateSaveList(data.GameWeb)
 
 	type Page struct {
@@ -256,7 +256,7 @@ func langInput(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, path, http.StatusSeeOther)
 }
 
-func lang(w http.ResponseWriter, r *http.Request) {
+func lang(w http.ResponseWriter, _ *http.Request) {
 	renderTemplate(w, "lang", data.Lang)
 }
 

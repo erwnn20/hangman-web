@@ -2,7 +2,6 @@ package util
 
 import (
 	"slices"
-	"strconv"
 	"strings"
 )
 
@@ -28,28 +27,11 @@ func CheckInput(input string) string {
 	return input
 }
 
-func SuffixTxtFile(fileName string) string {
-	if !strings.HasSuffix(fileName, ".txt") {
-		fileName += ".txt"
-	}
-	return fileName
-}
-
 func SuffixJsonFile(fileName string) string {
 	if !strings.HasSuffix(fileName, ".json") {
 		fileName += ".json"
 	}
 	return fileName
-}
-
-func ToByteList(str string) []byte {
-	var dataStr = strings.Split(str[1:len(str)-1], " ")
-	var out []byte
-	for _, b := range dataStr {
-		add, _ := strconv.Atoi(b)
-		listAddB(&out, byte(add))
-	}
-	return out
 }
 
 func SliceBoolCount(slice []bool, element bool) int {
