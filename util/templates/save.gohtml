@@ -70,8 +70,6 @@
                     <div class="save-button">
                         <form action="/savePage-input/">
                             <button name="load" type="submit" value="{{ .SaveName }}">load</button>
-                        </form>
-                        <form action="/savePage-input/">
                             <button name="del" type="submit" value="{{ .SaveName }}">delete</button>
                         </form>
                     </div>
@@ -80,11 +78,11 @@
         {{ else }}
             <p>{{ .Lang.Words.noSaveTxt }}</p>
         {{end}}
-        
-        <form action="/savePage-input/">
-            <button name="btn" type="submit" value="exit">{{ .Lang.Words.exitBtn }}</button>
-        </form>
     </div>
+        
+    <form action="/savePage-input/">
+        <button name="btn" type="submit" value="exit">{{ .Lang.Words.exitBtn }}</button>
+    </form>
     
 </body>
 </html>

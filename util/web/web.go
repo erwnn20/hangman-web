@@ -12,21 +12,26 @@ import (
 )
 
 type Page struct {
+	Lang     *languages.Languages
 	GameWeb  *Web
 	dataInit bool
 	saveName string
-	Lang     *languages.Languages
+	UserList map[string]*User
 }
 
 var data = Page{
 	GameWeb:  new(Web),
 	dataInit: false,
 	Lang:     &languages.English,
+	UserList: make(map[string]*User),
 }
 
 var (
 	// paths
-	homePath      = "/"
+	userPath      = "/"
+	userInputPath = "/user-input/"
+
+	homePath      = "/home/"
 	homeInputPath = "/home-input/"
 
 	difficultyPath      = "/diff/"
@@ -48,13 +53,14 @@ var (
 )
 
 func Play() {
+	updateUserList(data.UserList)
+
 	data.GameWeb.Lang = data.Lang
 	data.GameWeb.initWeb(data.GameWeb)
 	fmt.Println("serveur lancé")
 
-	// with js
-	//http.HandleFunc("/connws/", connWs)
-	//http.HandleFunc("/", render)
+	http.HandleFunc(userInputPath, userInput)
+	http.HandleFunc(userPath, user)
 
 	http.HandleFunc(homeInputPath, homeInput)
 	http.HandleFunc(homePath, home)
@@ -88,6 +94,25 @@ func Play() {
 		fmt.Println(err)
 		return
 	}
+
+	/*
+		with js
+		http.HandleFunc("/connws/", connWs)
+		http.HandleFunc("/", render)
+	*/
+}
+
+func userInput(w http.ResponseWriter, r *http.Request) {
+	userName := r.FormValue("userName")
+	fmt.Println(userName)
+
+	data.GameWeb.User = data.GameWeb.User.initCurrentUser(userName, data.UserList)
+
+	http.Redirect(w, r, homePath, http.StatusSeeOther)
+}
+
+func user(w http.ResponseWriter, _ *http.Request) {
+	renderTemplate(w, "user", data)
 }
 
 func homeInput(w http.ResponseWriter, r *http.Request) {
@@ -104,11 +129,15 @@ func homeInput(w http.ResponseWriter, r *http.Request) {
 		path = langPath
 	}
 
+	if input == "user" {
+		path = userPath
+	}
+
 	http.Redirect(w, r, path, http.StatusSeeOther)
 }
 
 func home(w http.ResponseWriter, _ *http.Request) {
-	renderTemplate(w, "home", data.Lang)
+	renderTemplate(w, "home", data)
 }
 
 func difficultyInput(w http.ResponseWriter, r *http.Request) {
@@ -284,8 +313,6 @@ func renderTemplate(writer http.ResponseWriter, file string, datas interface{}) 
 	}
 	_ = tmpl.ExecuteTemplate(writer, file, datas)
 }
-
-// faire diff text pour les langues
 
 /*
 func connWs(w http.ResponseWriter, r *http.Request) {

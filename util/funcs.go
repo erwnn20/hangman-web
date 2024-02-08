@@ -10,9 +10,6 @@ func ListAddS(list *[]string, object string) {
 		*list = append(*list, object)
 	}
 }
-func listAddB(list *[]byte, object byte) {
-	*list = append(*list, object)
-}
 
 func CheckInput(input string) string {
 	if len(input) > 0 {

@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"hangman-web/util"
+	hangmanWeb "hangman-web/util/web"
 	"math/rand"
 	"os"
 	"slices"
@@ -451,7 +452,7 @@ func (game Hangman) endGame() {
 
 // for web
 
-func (Hangman) CommandWeb(game *Hangman, input string) int {
+func (Hangman) CommandWeb(game *Hangman, input string, user *hangmanWeb.User) int {
 	if input == "-test" {
 		game.Message += fmt.Sprintln("Test command")
 		return -2
@@ -485,24 +486,14 @@ func (Hangman) SaveGameWeb(game *Hangman, saveName string) bool {
 	return true
 }
 
-func (save Save) saveFileNameWeb(saveName string) string {
+func (save Save) saveFileNameWeb(saveName string, user *hangmanWeb.User) string {
 	if saveName != "" {
 		save.fileName = util.SuffixJsonFile(saveName)
 		if !save.checkFileNameWeb() {
 			return ""
 		}
 	}
-	for save.fileName == "" {
-		fmt.Print("Save name : ")
-		scanner := bufio.NewScanner(os.Stdin)
-		if scanner.Scan() {
-			save.fileName = util.SuffixJsonFile(scanner.Text())
-		}
-		if !save.checkFileNameWeb() {
-			save.fileName = ""
-		}
-	}
-	return save.fileName
+	return save.fileName /*fmt.Sprintf("/%s/%s",user.Name, save.fileName)*/
 }
 
 func (save Save) checkFileNameWeb() bool {

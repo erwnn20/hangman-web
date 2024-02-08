@@ -12,6 +12,7 @@ import (
 type Web struct {
 	game *hangman.Hangman
 	//
+	User        *User
 	Lang        *languages.Languages
 	difficulty  string
 	SaveCommand map[string]string
@@ -30,6 +31,7 @@ type Web struct {
 }
 
 func (Web) initWeb(web *Web) {
+	web.User = new(User)
 	web.game = new(hangman.Hangman)
 	web.Attempts = make(map[string]int)
 	web.SaveCommand = make(map[string]string)
@@ -39,7 +41,7 @@ func (Web) initWeb(web *Web) {
 }
 
 func (Web) startGame(web *Web) {
-	web.game.InitGame(web.game, fmt.Sprintf("%s-%s.txt", web.Lang.Diminutive, web.difficulty) /*"words.txt"*/, 10)
+	web.game.InitGame(web.game, "words.txt" /*fmt.Sprintf("%s-%s.txt", web.Lang.Diminutive, web.difficulty)*/, 10)
 	web.updateGame(web)
 }
 
@@ -149,7 +151,7 @@ func (Web) makeChoice(web *Web) {
 			web.game.Message += fmt.Sprintf("\"%s\" has already been tried\n", strings.ToUpper(input))
 		}
 	} else if input[0] == '-' {
-		web.game.Status = web.game.CommandWeb(web.game, input)
+		web.game.Status = web.game.CommandWeb(web.game, input /*, web.User*/)
 	} else if len(input) == 1 {
 		if strings.Contains(web.game.WordToFind, input) {
 			var time = 0
@@ -220,3 +222,79 @@ func (Web) endGame(web *Web) {
 
 	web.EndGame = output
 }
+
+//
+/*
+func (Web) CommandWeb(game *hangman.Hangman, input string, user *User) int {
+	if input == "-test" {
+		game.Message += fmt.Sprintln("Test command")
+		return -2
+	}
+
+	if len(input) >= 5 && (input == "-save" || input[:6] == "-save ") {
+		var saveName string
+		if len(input) > 6 {
+			saveName = input[6:]
+		}
+		if game.SaveGameWeb(game, saveName, user) {
+			return 2
+		} else {
+			return 0
+		}
+	}
+
+	game.Message += fmt.Sprintln("Unknown command")
+	return 0
+}
+
+func (Web) SaveGameWeb(game *hangman.Hangman, saveName string, user *User) bool {
+	game.Save.fileName = game.Save.saveFileNameWeb(saveName)
+	if game.Save.fileName != "" {
+		game.Save.InitSave(game.Save)
+		game.Save.Save(game)
+	} else {
+		game.Message += "Incorrect save name\n"
+		return false
+	}
+	return true
+}
+
+type Save = hangman.Save
+
+func (save Save) saveFileNameWeb(saveName string, user *User) string {
+	if saveName != "" {
+		save.fileName = util.SuffixJsonFile(saveName)
+		if !save.checkFileNameWeb() {
+			return ""
+		}
+	}
+	for save.fileName == "" {
+		fmt.Print("Save name : ")
+		scanner := bufio.NewScanner(os.Stdin)
+		if scanner.Scan() {
+			save.fileName = util.SuffixJsonFile(scanner.Text())
+		}
+		if !save.checkFileNameWeb() {
+			save.fileName = ""
+		}
+	}
+	return fmt.Sprintf("/%s/%s", user.Name, save.fileName)
+}
+
+func (save Save) checkFileNameWeb() bool {
+	// check if fileName is empty
+	if len(save.fileName) <= len(".json") {
+		return false
+	}
+
+	// check if fileName contain incorrect character
+	charErr := "\\/:*?\"<>|"
+	for _, i := range charErr {
+		if strings.Contains(save.fileName, string(i)) {
+			fmt.Printf("the name of the save cannot contain the following characters : %s\n", charErr)
+			return false
+		}
+	}
+	return true
+}
+*/
