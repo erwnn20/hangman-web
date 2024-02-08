@@ -1,8 +1,11 @@
-package web
+package handler
 
 import (
 	"fmt"
+	hangman "hangman-web/internal/game"
+	"hangman-web/pkg/utils"
 	"hangman-web/pkg/utils/languages"
+	"hangman-web/web/users"
 	"html/template"
 	"net/http"
 	"os"
@@ -12,21 +15,23 @@ import (
 
 type Page struct {
 	Lang     *languages.Languages
-	GameWeb  *Web
+	GameWeb  *hangman.Web
 	dataInit bool
 	saveName string
-	UserList map[string]*User
+	UserList map[string]*web.User
 }
 
 var data = Page{
-	GameWeb:  new(Web),
+	GameWeb:  new(hangman.Web),
 	dataInit: false,
 	Lang:     &languages.English,
-	UserList: make(map[string]*User),
+	UserList: make(map[string]*web.User),
 }
 
 var (
-	// paths
+	//paths
+	filepath, _ = os.Getwd()
+
 	userPath      = "/"
 	userInputPath = "/user-input/"
 
@@ -52,10 +57,10 @@ var (
 )
 
 func Play() {
-	updateUserList(data.UserList)
+	web.UpdateUserList(data.UserList)
 
 	data.GameWeb.Lang = data.Lang
-	data.GameWeb.initWeb(data.GameWeb)
+	data.GameWeb.InitWeb(data.GameWeb)
 	fmt.Println("serveur lancé")
 
 	http.HandleFunc(userInputPath, userInput)
@@ -65,7 +70,7 @@ func Play() {
 	http.HandleFunc(homePath, home)
 
 	if !data.dataInit {
-		data.GameWeb.difficulty = ""
+		data.GameWeb.Difficulty = ""
 		http.HandleFunc(difficultyInputPath, difficultyInput)
 		http.HandleFunc(difficultyPath, difficulty)
 	}
@@ -84,9 +89,8 @@ func Play() {
 	http.HandleFunc(errorInputPath, errorInput)
 	http.HandleFunc(errorPath, errorWeb)
 
-	rootDir, _ := os.Getwd()
-	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir(rootDir+"/util/assets"))))
-	http.Handle("/resources/", http.StripPrefix("/resources/", http.FileServer(http.Dir(rootDir+"/util/img"))))
+	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir(filepath+"/web/assets"))))
+	http.Handle("/resources/", http.StripPrefix("/resources/", http.FileServer(http.Dir(filepath+"/internal/img"))))
 
 	err := http.ListenAndServe("localhost:8080", nil)
 	if err != nil {
@@ -105,7 +109,7 @@ func userInput(w http.ResponseWriter, r *http.Request) {
 	userName := r.FormValue("userName")
 	fmt.Println(userName)
 
-	data.GameWeb.User = data.GameWeb.User.initCurrentUser(userName, data.UserList)
+	data.GameWeb.User = data.GameWeb.User.InitCurrentUser(userName, data.UserList)
 
 	http.Redirect(w, r, homePath, http.StatusSeeOther)
 }
@@ -140,14 +144,14 @@ func home(w http.ResponseWriter, _ *http.Request) {
 }
 
 func difficultyInput(w http.ResponseWriter, r *http.Request) {
-	data.GameWeb.difficulty = r.FormValue("btn")
+	data.GameWeb.Difficulty = r.FormValue("btn")
 	http.Redirect(w, r, difficultyPath, http.StatusSeeOther)
 }
 
 func difficulty(w http.ResponseWriter, r *http.Request) {
-	if data.GameWeb.difficulty != "" && !data.dataInit {
+	if data.GameWeb.Difficulty != "" && !data.dataInit {
 		data.GameWeb.Lang = data.Lang
-		data.GameWeb.startGame(data.GameWeb)
+		data.GameWeb.StartGame(data.GameWeb)
 		data.dataInit = true
 		http.Redirect(w, r, gamePath, http.StatusSeeOther)
 	}
@@ -159,12 +163,12 @@ func newGame(w http.ResponseWriter, r *http.Request) {
 	var path = errorPath
 	if input == "newGame" {
 		data.dataInit = false
-		data.GameWeb.difficulty = ""
+		data.GameWeb.Difficulty = ""
 		path = difficultyPath
 	}
 	if input == "exit" {
 		data.dataInit = false
-		data.GameWeb.difficulty = ""
+		data.GameWeb.Difficulty = ""
 		path = homePath
 	}
 	http.Redirect(w, r, path, http.StatusSeeOther)
@@ -186,7 +190,7 @@ func gameButtons(w http.ResponseWriter, r *http.Request) {
 	saveName := r.FormValue("saveName")
 	if saveName != "" {
 		data.saveName = saveName
-		if !slices.Contains(data.GameWeb.SaveList, util.SuffixJsonFile(saveName)) {
+		if !slices.Contains(data.GameWeb.SaveList, utils.SuffixJsonFile(saveName)) {
 			data.GameWeb.Input = fmt.Sprintf("-save %s", saveName)
 			data.GameWeb.SaveCommand["error"] = ""
 		} else {
@@ -202,11 +206,11 @@ func gameButtons(w http.ResponseWriter, r *http.Request) {
 
 func game(w http.ResponseWriter, _ *http.Request) {
 
-	data.GameWeb.makeChoice(data.GameWeb)
-	data.GameWeb.updateGame(data.GameWeb)
+	data.GameWeb.MakeChoice(data.GameWeb)
+	data.GameWeb.UpdateGame(data.GameWeb)
 
 	if data.GameWeb.Status != 0 {
-		data.GameWeb.endGame(data.GameWeb)
+		data.GameWeb.EndGame(data.GameWeb)
 	}
 
 	renderTemplate(w, "hangman", data.GameWeb)
@@ -217,13 +221,13 @@ func savePageInput(w http.ResponseWriter, r *http.Request) {
 	del := r.FormValue("del")
 	var path = savePagePath
 	if load != "" {
-		if data.GameWeb.game.Save.Start(data.GameWeb.game, load) {
-			data.GameWeb.updateGame(data.GameWeb)
+		if data.GameWeb.Game.Save.Start(data.GameWeb.Game, load) {
+			data.GameWeb.UpdateGame(data.GameWeb)
 			path = gamePath
 		}
 	}
 	if del != "" {
-		data.GameWeb.game.Save.Delete(data.GameWeb.game.Save, del)
+		data.GameWeb.Game.Save.Delete(data.GameWeb.Game.Save, del)
 	}
 
 	input := r.FormValue("btn")
@@ -234,11 +238,11 @@ func savePageInput(w http.ResponseWriter, r *http.Request) {
 }
 
 func savePage(w http.ResponseWriter, _ *http.Request) {
-	data.GameWeb.updateSaveList(data.GameWeb)
+	data.GameWeb.UpdateSaveList(data.GameWeb)
 
 	type Page struct {
 		SaveName string
-		Game     Web
+		Game     hangman.Web
 		Lang     *languages.Languages
 	}
 
@@ -255,9 +259,9 @@ func savePage(w http.ResponseWriter, _ *http.Request) {
 	for _, save := range data.GameWeb.SaveList {
 		temp.SaveName = save
 		temp.Lang = output.Lang
-		temp.Game.initWeb(&temp.Game)
-		temp.Game.game.Save.Start(temp.Game.game, save)
-		temp.Game.updateGame(&temp.Game)
+		temp.Game.InitWeb(&temp.Game)
+		temp.Game.Game.Save.Start(temp.Game.Game, save)
+		temp.Game.UpdateGame(&temp.Game)
 		output.SavePage = append(output.SavePage, temp)
 	}
 
@@ -293,7 +297,7 @@ func errorInput(w http.ResponseWriter, r *http.Request) {
 	var path = errorPath
 	if input == "exit" {
 		data.dataInit = false
-		data.GameWeb.difficulty = ""
+		data.GameWeb.Difficulty = ""
 		path = homePath
 	}
 	http.Redirect(w, r, path, http.StatusSeeOther)
@@ -304,8 +308,7 @@ func errorWeb(w http.ResponseWriter, _ *http.Request) {
 }
 
 func renderTemplate(writer http.ResponseWriter, file string, datas interface{}) {
-	rootDir, _ := os.Getwd()
-	tmpl, err := template.ParseGlob(rootDir + "/util/templates/*html")
+	tmpl, err := template.ParseGlob(filepath + "/web/templates/*html")
 	if err != nil {
 		http.Error(writer, err.Error(), http.StatusInternalServerError)
 		return

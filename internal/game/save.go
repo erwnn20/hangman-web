@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
+	"hangman-web/pkg/utils"
 	"io/ioutil"
 	"os"
 	"slices"
@@ -21,9 +22,10 @@ func (Save) Save(game *Hangman) {
 	if errData != nil {
 		fmt.Println(errData)
 	}
-	err := ioutil.WriteFile(filepath+"/util/saves/"+game.Save.fileName, data, 0644)
+	fmt.Println(filepath + "/internal/saves/" + game.Save.fileName)
+	err := ioutil.WriteFile(filepath+"/internal/saves/"+game.Save.fileName, data, 0644)
 	if err != nil {
-		fmt.Println(err)
+		fmt.Println("err : ", err)
 	}
 	game.Save.initFiles(game.Save)
 }
@@ -33,7 +35,7 @@ func (Save) InitSave(save *Save) {
 }
 
 func (Save) initFiles(save *Save) {
-	files, errFiles := os.ReadDir(filepath + "/util/saves/")
+	files, errFiles := os.ReadDir(filepath + "/internal/saves/")
 	if errFiles != nil {
 		fmt.Println(errFiles)
 	}
@@ -46,7 +48,7 @@ func (Save) initFiles(save *Save) {
 
 func (save Save) saveFileName(saveName string) string {
 	if saveName != "" {
-		save.fileName = util.SuffixJsonFile(saveName)
+		save.fileName = utils.SuffixJsonFile(saveName)
 		if !save.checkFileName() {
 			return ""
 		}
@@ -55,7 +57,7 @@ func (save Save) saveFileName(saveName string) string {
 		fmt.Print("Save name : ")
 		scanner := bufio.NewScanner(os.Stdin)
 		if scanner.Scan() {
-			save.fileName = util.SuffixJsonFile(scanner.Text())
+			save.fileName = utils.SuffixJsonFile(scanner.Text())
 		}
 		if !save.checkFileName() {
 			save.fileName = ""
@@ -106,7 +108,7 @@ func (save Save) checkFileName() bool {
 func (save Save) printFiles() []string {
 	var indexFile []string
 	for nameFile := range save.SaveFiles {
-		util.ListAddS(&indexFile, nameFile)
+		utils.ListAddS(&indexFile, nameFile)
 	}
 	fmt.Println("Saves :")
 	for i, file := range indexFile {
@@ -125,7 +127,7 @@ func (Save) Start(game *Hangman, saveName string) bool {
 		}
 		if saveName != "exit" {
 			var errData error
-			data, errData = ioutil.ReadFile(filepath + "/util/saves/" + saveName)
+			data, errData = ioutil.ReadFile(filepath + "/internal/saves/" + saveName)
 			if errData != nil {
 				fmt.Println(errData)
 			}
@@ -179,7 +181,7 @@ func (save Save) selectSave(msg string) []string {
 				fmt.Println("Exit")
 				return []string{"exit", ""}
 			}
-			input[0] = util.SuffixJsonFile(input[0])
+			input[0] = utils.SuffixJsonFile(input[0])
 			if !slices.Contains(indexFile, input[0]) {
 				fmt.Printf("%s doesn't exist\n", input)
 				input[0] = ""
@@ -193,7 +195,7 @@ func (save Save) selectSave(msg string) []string {
 		fmt.Print("\n")
 	}
 	if len(input) == 1 {
-		util.ListAddS(&input, "")
+		utils.ListAddS(&input, "")
 	}
 	return input
 }
@@ -244,7 +246,7 @@ func (Save) manage(game *Hangman) bool {
 
 func (Save) Delete(save *Save, fileName string) {
 	if fileName != "" {
-		err := os.Remove(filepath + "/util/saves/" + fileName)
+		err := os.Remove(filepath + "/internal/saves/" + fileName)
 		if err != nil {
 			fmt.Println(err)
 		}

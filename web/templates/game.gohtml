@@ -30,7 +30,7 @@
 
     {{ if .Status }}
         <div id="end">
-            <p id="endGame">{{ .EndGame }}</p>
+            <p id="endGame">{{ .EndGameStr }}</p>
 
             <form action="/newGame/">
                 <button name="btn" type="submit" value="newGame">{{ .Lang.Words.newGameBtn }}</button>

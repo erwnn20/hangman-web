@@ -1,8 +1,9 @@
-package users
+package web
 
 import (
 	"encoding/json"
 	"fmt"
+	"hangman-web/pkg/utils"
 	"io/ioutil"
 	"os"
 )
@@ -31,8 +32,16 @@ func newUser(userName string, userList map[string]*User) *User {
 	//userTemp.updateStats(&userTemp)
 	userTemp.addUserList(&userTemp, userList)
 	saveUserList(userList)
-	updateUserList(userList)
+	UpdateUserList(userList)
+	userTemp.mkUserSaveDir(&userTemp)
 	return &userTemp
+}
+
+func (User) mkUserSaveDir(user *User) {
+	err := os.Mkdir(filepath+"/internal/saves/"+user.Name, os.ModePerm)
+	if err != nil {
+		fmt.Println(err)
+	}
 }
 
 func (User) updateStats(user *User) {
@@ -42,14 +51,14 @@ func (User) updateStats(user *User) {
 	user.MoyAttempts = float32(user.TotAttempts) / float32(user.MaxAttempts)
 }
 
-func updateUserList(userList map[string]*User) {
-	files, errDir := ioutil.ReadDir(filepath + "/util/users/")
+func UpdateUserList(userList map[string]*User) {
+	files, errDir := ioutil.ReadDir(filepath + "/web/users/*.json")
 	if errDir != nil {
 		fmt.Println(errDir)
 	}
 	var userTemp User
 	for _, f := range files {
-		dataFile, errFile := ioutil.ReadFile(filepath + "/util/users/" + f.Name())
+		dataFile, errFile := ioutil.ReadFile(filepath + "/web/users/" + f.Name())
 		if errFile != nil {
 			fmt.Println(errFile)
 		}
@@ -62,7 +71,7 @@ func updateUserList(userList map[string]*User) {
 	}
 }
 
-func (User) initCurrentUser(userName string, userList map[string]*User) *User {
+func (User) InitCurrentUser(userName string, userList map[string]*User) *User {
 	for name := range userList {
 		if name == userName {
 			return userList[userName]
@@ -77,8 +86,8 @@ func (user User) saveUser() {
 	if errMarshal != nil {
 		fmt.Println(errMarshal)
 	}
-	fileName := util.SuffixJsonFile(user.Name)
-	_ = ioutil.WriteFile(filepath+"/util/users/"+fileName, data, 0644)
+	fileName := utils.SuffixJsonFile(user.Name)
+	_ = ioutil.WriteFile(filepath+"/web/users/"+fileName, data, 0644)
 }
 
 func (User) addUserList(user *User, userList map[string]*User) {

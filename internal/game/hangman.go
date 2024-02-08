@@ -3,7 +3,8 @@ package game
 import (
 	"bufio"
 	"fmt"
-	"hangman-web/pkg/utils/users"
+	"hangman-web/pkg/utils"
+	webUser "hangman-web/web/users"
 	"math/rand"
 	"os"
 	"slices"
@@ -68,7 +69,7 @@ func (game Hangman) initWord(file string) string {
 	if file == "" {
 		return ""
 	}
-	data, err := os.ReadFile(filepath + "/util/dictionaries/" + file)
+	data, err := os.ReadFile(filepath + "/internal/game/dictionaries/" + file)
 	if err != nil {
 		fmt.Println("File error : ", err)
 		return ""
@@ -118,7 +119,7 @@ func (game Hangman) initCorrectLetters(word string) []bool {
 		}
 	}
 
-	var nbrLettersRevealed = (len(word)-util.SliceBoolCount(correctLetters, true))/2 - 1
+	var nbrLettersRevealed = (len(word)-utils.SliceBoolCount(correctLetters, true))/2 - 1
 	var loop = 50
 	for nbrLettersRevealed > 0 && loop > 0 {
 		j := rand.Intn(len(word))
@@ -140,14 +141,14 @@ func (game Hangman) initChecked(word string, correct []bool) []string {
 	var letters []string
 	for i, letter := range word {
 		if correct[i] {
-			util.ListAddS(&letters, strings.ToLower(string(letter)))
+			utils.ListAddS(&letters, strings.ToLower(string(letter)))
 		}
 	}
 	return letters
 }
 
 func (game Hangman) InitDiff() string {
-	files, errFiles := os.ReadDir(filepath + "/util/dictionaries/")
+	files, errFiles := os.ReadDir(filepath + "/internal/game/dictionaries/")
 	if errFiles != nil {
 		fmt.Println(errFiles)
 	}
@@ -246,12 +247,12 @@ func (game Hangman) printChecked() {
 	var alphabet = "abcdefghijklmnopqrstuvwxyz"
 	for _, letter := range alphabet {
 		if slices.Contains(game.Checked, string(letter)) && !strings.Contains(game.WordToFind, string(letter)) {
-			util.ListAddS(&letterTried, strings.ToUpper(string(letter)))
+			utils.ListAddS(&letterTried, strings.ToUpper(string(letter)))
 		}
 	}
 	for _, word := range game.Checked {
 		if len(word) > 1 {
-			util.ListAddS(&wordTried, strings.ToUpper(word))
+			utils.ListAddS(&wordTried, strings.ToUpper(word))
 		}
 	}
 
@@ -277,13 +278,13 @@ func (game Hangman) printChecked() {
 }
 
 func (Hangman) printDictionaries() []string {
-	files, errFiles := os.ReadDir(filepath + "/util/dictionaries/")
+	files, errFiles := os.ReadDir(filepath + "/internal/game/dictionaries/")
 	if errFiles != nil {
 		fmt.Println(errFiles)
 	}
 	var indexFile []string
 	for _, file := range files {
-		util.ListAddS(&indexFile, file.Name())
+		utils.ListAddS(&indexFile, file.Name())
 	}
 	fmt.Println("Dictionaries :")
 	for i, file := range indexFile {
@@ -304,7 +305,7 @@ func (Hangman) makeChoice(game *Hangman) {
 		fmt.Print("Make choose : ")
 		scanner := bufio.NewScanner(os.Stdin)
 		if scanner.Scan() {
-			input = util.CheckInput(strings.ToLower(scanner.Text()))
+			input = utils.CheckInput(strings.ToLower(scanner.Text()))
 		}
 		if len(input) == 0 {
 			fmt.Print("Incorrect input\n\n")
@@ -335,14 +336,14 @@ func (Hangman) makeChoice(game *Hangman) {
 			game.Message += fmt.Sprintf("\"%s\" is not present in the word\n", strings.ToUpper(input))
 			game.Attempts--
 		}
-		util.ListAddS(&game.Checked, input)
+		utils.ListAddS(&game.Checked, input)
 	} else {
 		if game.WordToFind == input {
 			game.Reveal()
 		} else {
 			game.Message += fmt.Sprintf("\"%s\" is not the word\n", strings.ToUpper(input))
 			game.Attempts -= 2
-			util.ListAddS(&game.Checked, input)
+			utils.ListAddS(&game.Checked, input)
 		}
 	}
 }
@@ -451,7 +452,7 @@ func (game Hangman) endGame() {
 
 // for web
 
-func (Hangman) CommandWeb(game *Hangman, input string, user *users.hangmanWeb) int {
+func (Hangman) CommandWeb(game *Hangman, input string, user *webUser.User) int {
 	if input == "-test" {
 		game.Message += fmt.Sprintln("Test command")
 		return -2
@@ -462,7 +463,7 @@ func (Hangman) CommandWeb(game *Hangman, input string, user *users.hangmanWeb) i
 		if len(input) > 6 {
 			saveName = input[6:]
 		}
-		if game.SaveGameWeb(game, saveName) {
+		if game.SaveGameWeb(game, saveName, user) {
 			return 2
 		} else {
 			return 0
@@ -473,8 +474,8 @@ func (Hangman) CommandWeb(game *Hangman, input string, user *users.hangmanWeb) i
 	return 0
 }
 
-func (Hangman) SaveGameWeb(game *Hangman, saveName string) bool {
-	game.Save.fileName = game.Save.saveFileNameWeb(saveName)
+func (Hangman) SaveGameWeb(game *Hangman, saveName string, user *webUser.User) bool {
+	game.Save.fileName = game.Save.saveFileNameWeb(saveName, user)
 	if game.Save.fileName != "" {
 		game.Save.InitSave(game.Save)
 		game.Save.Save(game)
@@ -485,14 +486,14 @@ func (Hangman) SaveGameWeb(game *Hangman, saveName string) bool {
 	return true
 }
 
-func (save Save) saveFileNameWeb(saveName string, user *users.hangmanWeb) string {
+func (save Save) saveFileNameWeb(saveName string, user *webUser.User) string {
 	if saveName != "" {
-		save.fileName = util.SuffixJsonFile(saveName)
+		save.fileName = utils.SuffixJsonFile(saveName)
 		if !save.checkFileNameWeb() {
 			return ""
 		}
 	}
-	return save.fileName /*fmt.Sprintf("/%s/%s",user.Name, save.fileName)*/
+	return /*save.fileName*/ fmt.Sprintf("%s/%s", user.Name, save.fileName)
 }
 
 func (save Save) checkFileNameWeb() bool {

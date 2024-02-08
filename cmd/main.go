@@ -1,7 +1,9 @@
 package main
 
-import hangmanWeb "hangman-web/util/web"
+import (
+	handler "hangman-web/web"
+)
 
 func main() {
-	hangmanWeb.Play()
+	handler.Play()
 }
