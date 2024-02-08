@@ -3,14 +3,18 @@
 
 <head>
     <meta charset="UTF-8">
+    <link rel="shortcut icon" type="x-icon" href="../images/icon.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hangman</title>
     <link rel="stylesheet" href="/CSS/styles.css">
     <script src="scripts/script.js" defer></script>
 </head>
 
-<body>
-    <div class="page">
+<body class="hangman-background">
+    <div class="exitbutton">
+        <a href="play.html"><button type="submit" name="exit" value="exit">Exit</button></a>
+    </div>
+    <div class="page-game">
         <div class="game-modal">
             <div class="content">
                 <img src="#" alt="gif">
@@ -29,7 +33,7 @@
                     <li class="letter"></li>
                 </ul>
 
-                <h4 class="guesses-text">Incorrect guesses: <b>0 / 6</b></h4>
+                <h4 class="guesses-text">Incorrect guesses: <b>0 / 10</b></h4>
                 <div class="search">
                     <form action="">
                         <input type="text" placeholder="Enter the word" name="search">
@@ -38,8 +42,8 @@
                 <div class="keyboard"></div>
             </div>
             <div class="hangman-box">
-                <img src="#" draggable="false" alt="hangman-img">
-                <h1>Hangman Game</h1>
+                <img src="../images/hang-base.png" draggable="false" alt="hangman-img">
+                <h4>Message : </h4>
             </div>
         </div>
     </div>
