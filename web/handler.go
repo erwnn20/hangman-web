@@ -57,7 +57,6 @@ var (
 )
 
 func Play() {
-	web.UpdateUserList(data.UserList)
 
 	data.GameWeb.Lang = data.Lang
 	data.GameWeb.InitWeb(data.GameWeb)
@@ -107,14 +106,17 @@ func Play() {
 
 func userInput(w http.ResponseWriter, r *http.Request) {
 	userName := r.FormValue("userName")
-	fmt.Println(userName)
+	var path = userPath
+	if userName != "" {
+		data.GameWeb.User = data.GameWeb.User.InitCurrentUser(userName, data.UserList)
+		path = homePath
+	}
 
-	data.GameWeb.User = data.GameWeb.User.InitCurrentUser(userName, data.UserList)
-
-	http.Redirect(w, r, homePath, http.StatusSeeOther)
+	http.Redirect(w, r, path, http.StatusSeeOther)
 }
 
 func user(w http.ResponseWriter, _ *http.Request) {
+	web.UpdateUserList(data.UserList)
 	renderTemplate(w, "user", data)
 }
 

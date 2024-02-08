@@ -6,6 +6,7 @@ import (
 	"hangman-web/pkg/utils"
 	"io/ioutil"
 	"os"
+	"strings"
 )
 
 var filepath, _ = os.Getwd()
@@ -52,22 +53,24 @@ func (User) updateStats(user *User) {
 }
 
 func UpdateUserList(userList map[string]*User) {
-	files, errDir := ioutil.ReadDir(filepath + "/web/users/*.json")
+	files, errDir := ioutil.ReadDir(filepath + "/web/users/")
 	if errDir != nil {
 		fmt.Println(errDir)
 	}
-	var userTemp User
 	for _, f := range files {
-		dataFile, errFile := ioutil.ReadFile(filepath + "/web/users/" + f.Name())
-		if errFile != nil {
-			fmt.Println(errFile)
+		var userTemp User
+		if strings.HasSuffix(f.Name(), ".json") {
+			dataFile, errFile := ioutil.ReadFile(filepath + "/web/users/" + f.Name())
+			if errFile != nil {
+				fmt.Println("errFile : ", errFile)
+			}
+			errUnmarshal := json.Unmarshal(dataFile, &userTemp)
+			if errUnmarshal != nil {
+				fmt.Println("errUnmarshal : ", errUnmarshal)
+			}
+			//userTemp.updateStats(&userTemp)
+			userList[userTemp.Name] = &userTemp
 		}
-		errUnmarshal := json.Unmarshal(dataFile, &userTemp)
-		if errUnmarshal != nil {
-			fmt.Println(errUnmarshal)
-		}
-		//userTemp.updateStats(&userTemp)
-		userList[userTemp.Name] = &userTemp
 	}
 }
 
