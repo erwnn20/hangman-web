@@ -1,18 +1,17 @@
-package hangmanWeb
+package game
 
 import (
 	"fmt"
-	"hangman-web/util"
-	"hangman-web/util/hangman"
-	"hangman-web/util/languages"
+	"hangman-web/pkg/utils/languages"
+	"hangman-web/pkg/utils/users"
 	"slices"
 	"strings"
 )
 
 type Web struct {
-	game *hangman.Hangman
+	game *Hangman
 	//
-	User        *User
+	User        *users.hangmanWeb
 	Lang        *languages.Languages
 	difficulty  string
 	SaveCommand map[string]string
@@ -31,11 +30,11 @@ type Web struct {
 }
 
 func (Web) initWeb(web *Web) {
-	web.User = new(User)
-	web.game = new(hangman.Hangman)
+	web.User = new(users.hangmanWeb)
+	web.game = new(Hangman)
 	web.Attempts = make(map[string]int)
 	web.SaveCommand = make(map[string]string)
-	web.game.Save = new(hangman.Save)
+	web.game.Save = new(Save)
 	web.game.Save.InitSave(web.game.Save)
 	web.updateGame(web)
 }

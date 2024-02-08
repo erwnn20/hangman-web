@@ -1,10 +1,9 @@
-package hangman
+package game
 
 import (
 	"bufio"
 	"encoding/json"
 	"fmt"
-	"hangman-web/util"
 	"io/ioutil"
 	"os"
 	"slices"

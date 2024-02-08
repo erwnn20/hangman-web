@@ -1,9 +1,8 @@
-package hangmanWeb
+package web
 
 import (
 	"fmt"
-	"hangman-web/util"
-	"hangman-web/util/languages"
+	"hangman-web/pkg/utils/languages"
 	"html/template"
 	"net/http"
 	"os"

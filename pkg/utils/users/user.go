@@ -1,9 +1,8 @@
-package hangmanWeb
+package users
 
 import (
 	"encoding/json"
 	"fmt"
-	"hangman-web/util"
 	"io/ioutil"
 	"os"
 )

@@ -1,10 +1,9 @@
-package hangman
+package game
 
 import (
 	"bufio"
 	"fmt"
-	"hangman-web/util"
-	hangmanWeb "hangman-web/util/web"
+	"hangman-web/pkg/utils/users"
 	"math/rand"
 	"os"
 	"slices"
@@ -452,7 +451,7 @@ func (game Hangman) endGame() {
 
 // for web
 
-func (Hangman) CommandWeb(game *Hangman, input string, user *hangmanWeb.User) int {
+func (Hangman) CommandWeb(game *Hangman, input string, user *users.hangmanWeb) int {
 	if input == "-test" {
 		game.Message += fmt.Sprintln("Test command")
 		return -2
@@ -486,7 +485,7 @@ func (Hangman) SaveGameWeb(game *Hangman, saveName string) bool {
 	return true
 }
 
-func (save Save) saveFileNameWeb(saveName string, user *hangmanWeb.User) string {
+func (save Save) saveFileNameWeb(saveName string, user *users.hangmanWeb) string {
 	if saveName != "" {
 		save.fileName = util.SuffixJsonFile(saveName)
 		if !save.checkFileNameWeb() {
