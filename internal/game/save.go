@@ -20,12 +20,12 @@ type Save struct {
 func (Save) Save(game *Hangman) {
 	data, errData := json.Marshal(game)
 	if errData != nil {
-		fmt.Println(errData)
+		fmt.Printf("%s - errData : %s\n", "Save", errData)
 	}
 	fmt.Println(filepath + "/internal/saves/" + game.Save.fileName)
-	err := ioutil.WriteFile(filepath+"/internal/saves/"+game.Save.fileName, data, 0644)
-	if err != nil {
-		fmt.Println("err : ", err)
+	errWriteFile := ioutil.WriteFile(filepath+"/internal/saves/"+game.Save.fileName, data, 0644)
+	if errWriteFile != nil {
+		fmt.Printf("%s - errWriteFile : %s\n", "Save", errWriteFile)
 	}
 	game.Save.initFiles(game.Save)
 }
@@ -37,7 +37,7 @@ func (Save) InitSave(save *Save) {
 func (Save) initFiles(save *Save) {
 	files, errFiles := os.ReadDir(filepath + "/internal/saves/")
 	if errFiles != nil {
-		fmt.Println(errFiles)
+		fmt.Printf("%s - errFiles : %s\n", "initFiles", errFiles)
 	}
 	var saveFiles = make(map[string]os.DirEntry)
 	for _, file := range files {
@@ -130,6 +130,7 @@ func (Save) Start(game *Hangman, saveName string) bool {
 			data, errData = ioutil.ReadFile(filepath + "/internal/saves/" + saveName)
 			if errData != nil {
 				fmt.Println(errData)
+				fmt.Printf("%s - errData : %s\n", "Start", errData)
 			}
 			if len(data) > 0 {
 				break
@@ -144,9 +145,9 @@ func (Save) Start(game *Hangman, saveName string) bool {
 		fmt.Print("\n")
 	}
 
-	err := json.Unmarshal(data, game)
-	if err != nil {
-		fmt.Println(err)
+	errUnmarshal := json.Unmarshal(data, game)
+	if errUnmarshal != nil {
+		fmt.Printf("%s - errUnmarshal : %s\n", "Start", errUnmarshal)
 	}
 	game.Save.InitSave(game.Save)
 	return true
@@ -246,9 +247,9 @@ func (Save) manage(game *Hangman) bool {
 
 func (Save) Delete(save *Save, fileName string) {
 	if fileName != "" {
-		err := os.Remove(filepath + "/internal/saves/" + fileName)
-		if err != nil {
-			fmt.Println(err)
+		errRemove := os.Remove(filepath + "/internal/saves/" + fileName)
+		if errRemove != nil {
+			fmt.Printf("%s - errRemove : %s\n", "Delete", errRemove)
 		}
 	}
 	save.initFiles(save)

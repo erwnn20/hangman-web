@@ -91,9 +91,9 @@ func Play() {
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir(filepath+"/web/assets"))))
 	http.Handle("/resources/", http.StripPrefix("/resources/", http.FileServer(http.Dir(filepath+"/internal/img"))))
 
-	err := http.ListenAndServe("localhost:8080", nil)
-	if err != nil {
-		fmt.Println(err)
+	errListenAndServe := http.ListenAndServe("localhost:8080", nil)
+	if errListenAndServe != nil {
+		fmt.Printf("%s - errListenAndServe : %s\n", "Play", errListenAndServe)
 		return
 	}
 
@@ -310,9 +310,10 @@ func errorWeb(w http.ResponseWriter, _ *http.Request) {
 }
 
 func renderTemplate(writer http.ResponseWriter, file string, datas interface{}) {
-	tmpl, err := template.ParseGlob(filepath + "/web/templates/*html")
-	if err != nil {
-		http.Error(writer, err.Error(), http.StatusInternalServerError)
+	tmpl, errParseGlob := template.ParseGlob(filepath + "/web/templates/*html")
+	if errParseGlob != nil {
+		http.Error(writer, errParseGlob.Error(), http.StatusInternalServerError)
+		fmt.Printf("%s - errParseGlob : %s\n", "renderTemplate", errParseGlob)
 		return
 	}
 	_ = tmpl.ExecuteTemplate(writer, file, datas)

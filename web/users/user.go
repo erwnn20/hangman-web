@@ -39,9 +39,9 @@ func newUser(userName string, userList map[string]*User) *User {
 }
 
 func (User) mkUserSaveDir(user *User) {
-	err := os.Mkdir(filepath+"/internal/saves/"+user.Name, os.ModePerm)
-	if err != nil {
-		fmt.Println(err)
+	errMkdir := os.Mkdir(filepath+"/internal/saves/"+user.Name, os.ModePerm)
+	if errMkdir != nil {
+		fmt.Printf("%s - errMkdir : %s\n", "mkUserSaveDir", errMkdir)
 	}
 }
 
@@ -55,18 +55,18 @@ func (User) updateStats(user *User) {
 func UpdateUserList(userList map[string]*User) {
 	files, errDir := ioutil.ReadDir(filepath + "/web/users/")
 	if errDir != nil {
-		fmt.Println(errDir)
+		fmt.Printf("%s - errDir : %s\n", "UpdateUserList", errDir)
 	}
 	for _, f := range files {
 		var userTemp User
 		if strings.HasSuffix(f.Name(), ".json") {
 			dataFile, errFile := ioutil.ReadFile(filepath + "/web/users/" + f.Name())
 			if errFile != nil {
-				fmt.Println("errFile : ", errFile)
+				fmt.Printf("%s - errFile : %s\n", "UpdateUserList", errFile)
 			}
 			errUnmarshal := json.Unmarshal(dataFile, &userTemp)
 			if errUnmarshal != nil {
-				fmt.Println("errUnmarshal : ", errUnmarshal)
+				fmt.Printf("%s - errUnmarshal : %s\n", "UpdateUserList", errUnmarshal)
 			}
 			//userTemp.updateStats(&userTemp)
 			userList[userTemp.Name] = &userTemp
@@ -87,7 +87,7 @@ func (User) InitCurrentUser(userName string, userList map[string]*User) *User {
 func (user User) saveUser() {
 	data, errMarshal := json.Marshal(user)
 	if errMarshal != nil {
-		fmt.Println(errMarshal)
+		fmt.Printf("%s - errMarshal : %s\n", "saveUser", errMarshal)
 	}
 	fileName := utils.SuffixJsonFile(user.Name)
 	_ = ioutil.WriteFile(filepath+"/web/users/"+fileName, data, 0644)

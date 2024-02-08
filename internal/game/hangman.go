@@ -69,9 +69,9 @@ func (game Hangman) initWord(file string) string {
 	if file == "" {
 		return ""
 	}
-	data, err := os.ReadFile(filepath + "/internal/game/dictionaries/" + file)
-	if err != nil {
-		fmt.Println("File error : ", err)
+	data, errReadFile := os.ReadFile(filepath + "/internal/game/dictionaries/" + file)
+	if errReadFile != nil {
+		fmt.Printf("%s - errReadFile : %s\n", "initWord", errReadFile)
 		return ""
 	}
 	if len(data) == 0 {
@@ -148,9 +148,9 @@ func (game Hangman) initChecked(word string, correct []bool) []string {
 }
 
 func (game Hangman) InitDiff() string {
-	files, errFiles := os.ReadDir(filepath + "/internal/game/dictionaries/")
-	if errFiles != nil {
-		fmt.Println(errFiles)
+	files, errReadDir := os.ReadDir(filepath + "/internal/game/dictionaries/")
+	if errReadDir != nil {
+		fmt.Printf("%s - errReadFile : %s\n", "InitDiff", errReadDir)
 	}
 	if len(files) == 0 {
 		fmt.Println("No dictionary file")
@@ -278,9 +278,9 @@ func (game Hangman) printChecked() {
 }
 
 func (Hangman) printDictionaries() []string {
-	files, errFiles := os.ReadDir(filepath + "/internal/game/dictionaries/")
-	if errFiles != nil {
-		fmt.Println(errFiles)
+	files, errReadDir := os.ReadDir(filepath + "/internal/game/dictionaries/")
+	if errReadDir != nil {
+		fmt.Printf("%s - errReadFile : %s\n", "printDictionaries", errReadDir)
 	}
 	var indexFile []string
 	for _, file := range files {
