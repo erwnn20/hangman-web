@@ -57,10 +57,10 @@ var (
 )
 
 func Play() {
+	fmt.Println("serveur lancé")
 
 	data.GameWeb.Lang = data.Lang
 	data.GameWeb.InitWeb(data.GameWeb)
-	fmt.Println("serveur lancé")
 
 	http.HandleFunc(userInputPath, userInput)
 	http.HandleFunc(userPath, user)
@@ -108,7 +108,7 @@ func userInput(w http.ResponseWriter, r *http.Request) {
 	userName := r.FormValue("userName")
 	var path = userPath
 	if userName != "" {
-		data.GameWeb.User = data.GameWeb.User.InitCurrentUser(userName, data.UserList)
+		data.GameWeb.Game.User = data.GameWeb.Game.User.InitCurrentUser(userName, data.UserList)
 		path = homePath
 	}
 
@@ -116,7 +116,8 @@ func userInput(w http.ResponseWriter, r *http.Request) {
 }
 
 func user(w http.ResponseWriter, _ *http.Request) {
-	web.UpdateUserList(data.UserList)
+	data.UserList = web.UpdateUserList()
+	data.GameWeb.Game.Save.InitSave(data.GameWeb.Game.Save, data.GameWeb.Game.User)
 	renderTemplate(w, "user", data)
 }
 
@@ -229,7 +230,7 @@ func savePageInput(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if del != "" {
-		data.GameWeb.Game.Save.Delete(data.GameWeb.Game.Save, del)
+		data.GameWeb.Game.Save.Delete(data.GameWeb.Game.Save, data.GameWeb.Game.User, del)
 	}
 
 	input := r.FormValue("btn")
@@ -244,7 +245,7 @@ func savePage(w http.ResponseWriter, _ *http.Request) {
 
 	type Page struct {
 		SaveName string
-		Game     hangman.Web
+		GameWeb  hangman.Web
 		Lang     *languages.Languages
 	}
 
@@ -261,11 +262,14 @@ func savePage(w http.ResponseWriter, _ *http.Request) {
 	for _, save := range data.GameWeb.SaveList {
 		temp.SaveName = save
 		temp.Lang = output.Lang
-		temp.Game.InitWeb(&temp.Game)
-		temp.Game.Game.Save.Start(temp.Game.Game, save)
-		temp.Game.UpdateGame(&temp.Game)
+		temp.GameWeb.InitWeb(&temp.GameWeb)
+		temp.GameWeb.Game.User = data.GameWeb.Game.User
+		temp.GameWeb.Game.Save.Start(temp.GameWeb.Game, save)
+		temp.GameWeb.UpdateGame(&temp.GameWeb)
 		output.SavePage = append(output.SavePage, temp)
 	}
+
+	//fmt.Println(output.SavePage[0].SaveName)
 
 	renderTemplate(w, "save", output)
 }

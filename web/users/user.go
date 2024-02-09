@@ -15,12 +15,12 @@ type User struct {
 	Name        string
 	GamesPlayed int
 	Wins        int
-	WinRate     float32
-	Loses       int
-	LoseRate    float32
+	WinRate     float32 `json:"-"`
+	Loses       int     `json:"-"`
+	LoseRate    float32 `json:"-"`
 	MaxAttempts int
 	TotAttempts int
-	MoyAttempts float32
+	MoyAttempts float32 `json:"-"`
 }
 
 func newUser(userName string, userList map[string]*User) *User {
@@ -29,11 +29,12 @@ func newUser(userName string, userList map[string]*User) *User {
 		GamesPlayed: 0,
 		Wins:        0,
 		TotAttempts: 0,
+		MaxAttempts: 0,
 	}
-	//userTemp.updateStats(&userTemp)
+	userTemp.updateStats(&userTemp)
 	userTemp.addUserList(&userTemp, userList)
 	saveUserList(userList)
-	UpdateUserList(userList)
+	userList = UpdateUserList()
 	userTemp.mkUserSaveDir(&userTemp)
 	return &userTemp
 }
@@ -46,13 +47,18 @@ func (User) mkUserSaveDir(user *User) {
 }
 
 func (User) updateStats(user *User) {
-	user.WinRate = float32(user.Wins) / float32(user.GamesPlayed)
-	user.Loses = user.GamesPlayed
-	user.LoseRate = float32(user.Loses) / float32(user.GamesPlayed)
-	user.MoyAttempts = float32(user.TotAttempts) / float32(user.MaxAttempts)
+	user.Loses = user.GamesPlayed - user.Wins
+	if user.GamesPlayed > 0 {
+		user.WinRate = float32(user.Wins) / float32(user.GamesPlayed)
+		user.LoseRate = float32(user.Loses) / float32(user.GamesPlayed)
+	}
+	if user.MaxAttempts > 0 {
+		user.MoyAttempts = float32(user.TotAttempts) / float32(user.MaxAttempts)
+	}
 }
 
-func UpdateUserList(userList map[string]*User) {
+func UpdateUserList() map[string]*User {
+	var tempList = make(map[string]*User)
 	files, errDir := ioutil.ReadDir(filepath + "/web/users/")
 	if errDir != nil {
 		fmt.Printf("%s - errDir : %s\n", "UpdateUserList", errDir)
@@ -68,10 +74,11 @@ func UpdateUserList(userList map[string]*User) {
 			if errUnmarshal != nil {
 				fmt.Printf("%s - errUnmarshal : %s\n", "UpdateUserList", errUnmarshal)
 			}
-			//userTemp.updateStats(&userTemp)
-			userList[userTemp.Name] = &userTemp
+			userTemp.updateStats(&userTemp)
+			tempList[userTemp.Name] = &userTemp
 		}
 	}
+	return tempList
 }
 
 func (User) InitCurrentUser(userName string, userList map[string]*User) *User {

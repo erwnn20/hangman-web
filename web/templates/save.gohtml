@@ -63,9 +63,9 @@
                 <div class="save-block">
                     <div class="save-infos">
                         <h4 class="save-name">{{ .SaveName }}</h4>
-                        <p>{{ .Game.Word }}</p>
-                        <p>{{ .Game.Attempts.current }}/{{ .Game.Attempts.max }} {{ .Lang.Words.attemptsTxt }}</p>
-                        <img src="{{ .Game.HangmanPath }}" alt="{{ .Game.HangmanStatus }}"/>
+                        <p>{{ .GameWeb.Word }}</p>
+                        <p>{{ .GameWeb.Attempts.current }}/{{ .GameWeb.Attempts.max }} {{ .Lang.Words.attemptsTxt }}</p>
+                        <img src="{{ .GameWeb.HangmanPath }}" alt="{{ .GameWeb.HangmanStatus }}"/>
                     </div>
                     <div class="save-button">
                         <form action="/savePage-input/">

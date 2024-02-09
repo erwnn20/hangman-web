@@ -9,7 +9,7 @@
 </head>
 <body>
     <h1>Hangman Web</h1>
-    <h3>Welcome {{ .GameWeb.User.Name }}</h3>
+    <h3>Welcome {{ .GameWeb.Game.User.Name }}</h3>
     <form action="/home-input/">
         <button name="btn" type="submit" value="play">{{ .Lang.Words.playBtn }}</button>
         <button name="btn" type="submit" value="saves">{{ .Lang.Words.savePageBtn }}</button>

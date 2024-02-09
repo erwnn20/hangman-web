@@ -12,7 +12,6 @@ import (
 type Web struct {
 	Game *Hangman `json:"-"`
 	//
-	User        *webUser.User
 	Lang        *languages.Languages
 	Difficulty  string `json:"-"`
 	SaveCommand map[string]string
@@ -31,12 +30,12 @@ type Web struct {
 }
 
 func (Web) InitWeb(web *Web) {
-	web.User = new(webUser.User)
 	web.Game = new(Hangman)
 	web.Attempts = make(map[string]int)
 	web.SaveCommand = make(map[string]string)
+	web.Game.User = new(webUser.User)
 	web.Game.Save = new(Save)
-	web.Game.Save.InitSave(web.Game.Save)
+	web.Game.Save.InitSave(web.Game.Save, web.Game.User)
 	web.UpdateGame(web)
 }
 
@@ -151,7 +150,7 @@ func (Web) MakeChoice(web *Web) {
 			web.Game.Message += fmt.Sprintf("\"%s\" has already been tried\n", strings.ToUpper(input))
 		}
 	} else if input[0] == '-' {
-		web.Game.Status = web.Game.CommandWeb(web.Game, input, web.User)
+		web.Game.Status = web.Game.Command(web.Game, input)
 	} else if len(input) == 1 {
 		if strings.Contains(web.Game.WordToFind, input) {
 			var time = 0
@@ -222,79 +221,3 @@ func (Web) EndGame(web *Web) {
 
 	web.EndGameStr = output
 }
-
-//
-/*
-func (Web) CommandWeb(game *hangman.Hangman, input string, user *User) int {
-	if input == "-test" {
-		game.Message += fmt.Sprintln("Test command")
-		return -2
-	}
-
-	if len(input) >= 5 && (input == "-save" || input[:6] == "-save ") {
-		var saveName string
-		if len(input) > 6 {
-			saveName = input[6:]
-		}
-		if game.SaveGameWeb(game, saveName, user) {
-			return 2
-		} else {
-			return 0
-		}
-	}
-
-	game.Message += fmt.Sprintln("Unknown command")
-	return 0
-}
-
-func (Web) SaveGameWeb(game *hangman.Hangman, saveName string, user *User) bool {
-	game.Save.fileName = game.Save.saveFileNameWeb(saveName)
-	if game.Save.fileName != "" {
-		game.Save.InitSave(game.Save)
-		game.Save.Save(game)
-	} else {
-		game.Message += "Incorrect save name\n"
-		return false
-	}
-	return true
-}
-
-type Save = hangman.Save
-
-func (save Save) saveFileNameWeb(saveName string, user *User) string {
-	if saveName != "" {
-		save.fileName = utils.SuffixJsonFile(saveName)
-		if !save.checkFileNameWeb() {
-			return ""
-		}
-	}
-	for save.fileName == "" {
-		fmt.Print("Save name : ")
-		scanner := bufio.NewScanner(os.Stdin)
-		if scanner.Scan() {
-			save.fileName = utils.SuffixJsonFile(scanner.Text())
-		}
-		if !save.checkFileNameWeb() {
-			save.fileName = ""
-		}
-	}
-	return fmt.Sprintf("/%s/%s", user.Name, save.fileName)
-}
-
-func (save Save) checkFileNameWeb() bool {
-	// check if fileName is empty
-	if len(save.fileName) <= len(".json") {
-		return false
-	}
-
-	// check if fileName contain incorrect character
-	charErr := "\\/:*?\"<>|"
-	for _, i := range charErr {
-		if strings.Contains(save.fileName, string(i)) {
-			fmt.Printf("the name of the save cannot contain the following characters : %s\n", charErr)
-			return false
-		}
-	}
-	return true
-}
-*/

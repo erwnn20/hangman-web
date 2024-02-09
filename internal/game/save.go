@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"hangman-web/pkg/utils"
+	web "hangman-web/web/users"
 	"io/ioutil"
 	"os"
 	"slices"
@@ -22,20 +23,19 @@ func (Save) Save(game *Hangman) {
 	if errData != nil {
 		fmt.Printf("%s - errData : %s\n", "Save", errData)
 	}
-	fmt.Println(filepath + "/internal/saves/" + game.Save.fileName)
-	errWriteFile := ioutil.WriteFile(filepath+"/internal/saves/"+game.Save.fileName, data, 0644)
+	errWriteFile := ioutil.WriteFile(fmt.Sprintf("%s/internal/saves/%s/%s", filepath, game.User.Name, game.Save.fileName), data, 0644)
 	if errWriteFile != nil {
 		fmt.Printf("%s - errWriteFile : %s\n", "Save", errWriteFile)
 	}
-	game.Save.initFiles(game.Save)
+	game.Save.initFiles(game.Save, game.User)
 }
 
-func (Save) InitSave(save *Save) {
-	save.initFiles(save)
+func (Save) InitSave(save *Save, user *web.User) {
+	save.initFiles(save, user)
 }
 
-func (Save) initFiles(save *Save) {
-	files, errFiles := os.ReadDir(filepath + "/internal/saves/")
+func (Save) initFiles(save *Save, user *web.User) {
+	files, errFiles := os.ReadDir(fmt.Sprintf("%s/internal/saves/%s/", filepath, user.Name))
 	if errFiles != nil {
 		fmt.Printf("%s - errFiles : %s\n", "initFiles", errFiles)
 	}
@@ -44,65 +44,6 @@ func (Save) initFiles(save *Save) {
 		saveFiles[file.Name()] = file
 	}
 	save.SaveFiles = saveFiles
-}
-
-func (save Save) saveFileName(saveName string) string {
-	if saveName != "" {
-		save.fileName = utils.SuffixJsonFile(saveName)
-		if !save.checkFileName() {
-			return ""
-		}
-	}
-	for save.fileName == "" {
-		fmt.Print("Save name : ")
-		scanner := bufio.NewScanner(os.Stdin)
-		if scanner.Scan() {
-			save.fileName = utils.SuffixJsonFile(scanner.Text())
-		}
-		if !save.checkFileName() {
-			save.fileName = ""
-		}
-	}
-	return save.fileName
-}
-
-func (save Save) checkFileName() bool {
-	// check if fileName is empty
-	if len(save.fileName) <= len(".json") {
-		return false
-	}
-
-	// check if fileName contain incorrect character
-	charErr := "\\/:*?\"<>|"
-	for _, i := range charErr {
-		if strings.Contains(save.fileName, string(i)) {
-			fmt.Printf("the name of the save cannot contain the following characters : %s\n", charErr)
-			return false
-		}
-	}
-
-	// check if save already exist
-	for _, file := range save.SaveFiles {
-		if save.fileName == file.Name() {
-			var input string
-			for {
-				fmt.Print("This save already exist, do you want to crush it ? [y/N] ")
-				scanner := bufio.NewScanner(os.Stdin)
-				if scanner.Scan() {
-					input = strings.ToUpper(scanner.Text())
-				}
-				fmt.Print("\n")
-				if input == "N" || input == "NO" || input == "" {
-					return false
-				} else if input == "Y" || input == "YES" {
-					return true
-				} else {
-					fmt.Println("Incorrect input")
-				}
-			}
-		}
-	}
-	return true
 }
 
 func (save Save) printFiles() []string {
@@ -127,16 +68,15 @@ func (Save) Start(game *Hangman, saveName string) bool {
 		}
 		if saveName != "exit" {
 			var errData error
-			data, errData = ioutil.ReadFile(filepath + "/internal/saves/" + saveName)
+			data, errData = ioutil.ReadFile(fmt.Sprintf("%s/internal/saves/%s/%s", filepath, game.User.Name, saveName))
 			if errData != nil {
-				fmt.Println(errData)
 				fmt.Printf("%s - errData : %s\n", "Start", errData)
 			}
 			if len(data) > 0 {
 				break
 			} else {
 				fmt.Printf("%s is empty, please select another save\n", saveName)
-				game.Save.Delete(game.Save, saveName)
+				game.Save.Delete(game.Save, game.User, saveName)
 				saveName = ""
 			}
 		} else {
@@ -149,7 +89,7 @@ func (Save) Start(game *Hangman, saveName string) bool {
 	if errUnmarshal != nil {
 		fmt.Printf("%s - errUnmarshal : %s\n", "Start", errUnmarshal)
 	}
-	game.Save.InitSave(game.Save)
+	game.Save.InitSave(game.Save, game.User)
 	return true
 }
 
@@ -201,57 +141,40 @@ func (save Save) selectSave(msg string) []string {
 	return input
 }
 
-func (Save) manage(game *Hangman) bool {
-	var selectedSave = game.Save.selectSave("(add -d for delete, -l for load)")
-	var saveName, command = selectedSave[0], selectedSave[1]
-	if saveName != "exit" {
-		if command == "" {
-			var input int
-			fmt.Println("No command select")
-			for {
-				fmt.Print("\nWhat do you want to do ?\n1 : Load\n2 : Delete\nCommand : ")
-				scanner := bufio.NewScanner(os.Stdin)
-				if scanner.Scan() {
-					input, _ = strconv.Atoi(scanner.Text())
-				}
-				switch input {
-				case 1:
-					command = "-l"
-					break
-
-				case 2:
-					command = "-d"
-					break
-
-				default:
-					fmt.Println("Incorrect input, please enter a number between 1-2")
-					break
-				}
-				fmt.Print("\n")
-				if command != "" {
-					break
-				}
-			}
-		}
-		if command == "-d" {
-			game.Save.Delete(game.Save, saveName)
-			return false
-		} else if command == "-l" {
-			return game.Save.Start(game, saveName)
-		} else {
-			fmt.Println("Incorrect save command")
-		}
-	}
-	return false
-}
-
-func (Save) Delete(save *Save, fileName string) {
+func (Save) Delete(save *Save, user *web.User, fileName string) {
 	if fileName != "" {
 		errRemove := os.Remove(filepath + "/internal/saves/" + fileName)
 		if errRemove != nil {
 			fmt.Printf("%s - errRemove : %s\n", "Delete", errRemove)
 		}
 	}
-	save.initFiles(save)
+	save.initFiles(save, user)
 	fmt.Printf("%s deleted\n", fileName)
+}
+
+func (save Save) saveFileName(saveName string) string {
+	if saveName != "" {
+		save.fileName = utils.SuffixJsonFile(saveName)
+		if !save.checkFileName() {
+			return ""
+		}
+	}
+	return save.fileName /*fmt.Sprintf("%s/%s", user.Name, save.fileName)*/
+}
+
+func (save Save) checkFileName() bool {
+	// check if fileName is empty
+	if len(save.fileName) <= len(".json") {
+		return false
+	}
+
+	// check if fileName contain incorrect character
+	charErr := "\\/:*?\"<>|"
+	for _, i := range charErr {
+		if strings.Contains(save.fileName, string(i)) {
+			fmt.Printf("the name of the save cannot contain the following characters : %s\n", charErr)
+			return false
+		}
+	}
+	return true
 }
