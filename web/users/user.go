@@ -49,11 +49,11 @@ func (User) mkUserSaveDir(user *User) {
 func (User) updateStats(user *User) {
 	user.Loses = user.GamesPlayed - user.Wins
 	if user.GamesPlayed > 0 {
-		user.WinRate = float32(user.Wins) / float32(user.GamesPlayed)
-		user.LoseRate = float32(user.Loses) / float32(user.GamesPlayed)
+		user.WinRate = (float32(user.Wins) / float32(user.GamesPlayed)) * 100
+		user.LoseRate = (float32(user.Loses) / float32(user.GamesPlayed)) * 100
 	}
 	if user.MaxAttempts > 0 {
-		user.MoyAttempts = float32(user.TotAttempts) / float32(user.MaxAttempts)
+		user.MoyAttempts = (float32(user.TotAttempts) / float32(user.MaxAttempts)) * 10
 	}
 }
 
@@ -91,7 +91,7 @@ func (User) InitCurrentUser(userName string, userList map[string]*User) *User {
 	return user
 }
 
-func (user User) saveUser() {
+func (user User) SaveUser() {
 	data, errMarshal := json.Marshal(user)
 	if errMarshal != nil {
 		fmt.Printf("%s - errMarshal : %s\n", "saveUser", errMarshal)
@@ -106,6 +106,6 @@ func (User) addUserList(user *User, userList map[string]*User) {
 
 func saveUserList(userList map[string]*User) {
 	for _, u := range userList {
-		u.saveUser()
+		u.SaveUser()
 	}
 }

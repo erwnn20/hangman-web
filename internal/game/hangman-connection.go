@@ -40,7 +40,7 @@ func (Web) InitWeb(web *Web) {
 }
 
 func (Web) StartGame(web *Web) {
-	web.Game.InitGame(web.Game, "words.txt" /*fmt.Sprintf("%s-%s.txt", web.Lang.Diminutive, web.difficulty)*/, 10)
+	web.Game.InitGame(web.Game, fmt.Sprintf("%s-%s.txt", web.Lang.Diminutive, web.Difficulty), 10)
 	web.UpdateGame(web)
 }
 
@@ -193,10 +193,19 @@ func (Web) EndGame(web *Web) {
 
 	switch web.Game.Status {
 	case 1:
+		web.Game.User.GamesPlayed++
+		web.Game.User.Wins++
+		web.Game.User.MaxAttempts += web.Game.MaxAttempts
+		web.Game.User.TotAttempts += web.Game.MaxAttempts - web.Game.Attempts
+
 		output += "Game won"
 		break
 
 	case -1:
+		web.Game.User.GamesPlayed++
+		web.Game.User.MaxAttempts += web.Game.MaxAttempts
+		web.Game.User.TotAttempts += web.Game.MaxAttempts - web.Game.Attempts
+
 		output += fmt.Sprintln("Game Over")
 		output += fmt.Sprintf("The word was : %s", web.revealWord())
 		break
@@ -219,5 +228,7 @@ func (Web) EndGame(web *Web) {
 		break
 	}
 
+	fmt.Println(web.Game.User)
+	web.Game.User.SaveUser()
 	web.EndGameStr = output
 }

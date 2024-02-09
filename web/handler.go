@@ -269,8 +269,6 @@ func savePage(w http.ResponseWriter, _ *http.Request) {
 		output.SavePage = append(output.SavePage, temp)
 	}
 
-	//fmt.Println(output.SavePage[0].SaveName)
-
 	renderTemplate(w, "save", output)
 }
 
