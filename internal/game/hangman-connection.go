@@ -16,31 +16,33 @@ type Web struct {
 	Difficulty  string `json:"-"`
 	SaveCommand map[string]string
 	//
-	Status        int
-	Attempts      map[string]int
-	Input         string
-	Word          string
-	SaveList      []string
-	Message       string
-	TriedLetters  string
-	TriedWords    string
-	HangmanStatus int
-	HangmanPath   string
-	EndGameStr    string
+	Status           int
+	Attempts         map[string]int
+	Input            string
+	Word             string
+	SaveList         []string
+	Message          string
+	TriedLettersList []string
+	TriedLetters     string
+	TriedWords       string
+	HangmanStatus    int
+	HangmanPath      string
+	EndGameStr       string
 }
 
 func (Web) InitWeb(web *Web) {
 	web.Game = new(Hangman)
 	web.Attempts = make(map[string]int)
 	web.SaveCommand = make(map[string]string)
+	web.TriedLettersList = make([]string, 0)
 	web.Game.User = new(webUser.User)
 	web.Game.Save = new(Save)
-	web.Game.Save.InitSave(web.Game.Save, web.Game.User)
 	web.UpdateGame(web)
 }
 
 func (Web) StartGame(web *Web) {
 	web.Game.InitGame(web.Game, fmt.Sprintf("%s-%s.txt", web.Lang.Diminutive, web.Difficulty), 10)
+	web.Difficulty = ""
 	web.UpdateGame(web)
 }
 
@@ -51,7 +53,6 @@ func (Web) UpdateGame(web *Web) {
 	web.updateMessage(web)
 	web.updateHangman(web)
 	web.updateTried(web)
-	web.UpdateSaveList(web)
 	web.Input = ""
 }
 
@@ -107,6 +108,7 @@ func (Web) updateTried(web *Web) {
 		}
 	}
 	web.TriedWords = tried
+	web.TriedLettersList = web.Game.Checked
 }
 
 func (Web) updateGameValue(web *Web) {
@@ -131,6 +133,7 @@ func (Web) updateHangman(web *Web) {
 }
 
 func (Web) UpdateSaveList(web *Web) {
+	web.Game.Save.initFiles(web.Game.Save, web.Game.User)
 	var saveList []string
 	for nameFile := range web.Game.Save.SaveFiles {
 		utils.ListAddS(&saveList, nameFile)
@@ -198,7 +201,6 @@ func (Web) EndGame(web *Web) {
 		web.Game.User.MaxAttempts += web.Game.MaxAttempts
 		web.Game.User.TotAttempts += web.Game.MaxAttempts - web.Game.Attempts
 
-		output += "Game won"
 		break
 
 	case -1:
@@ -206,8 +208,7 @@ func (Web) EndGame(web *Web) {
 		web.Game.User.MaxAttempts += web.Game.MaxAttempts
 		web.Game.User.TotAttempts += web.Game.MaxAttempts - web.Game.Attempts
 
-		output += fmt.Sprintln("Game Over")
-		output += fmt.Sprintf("The word was : %s", web.revealWord())
+		output += web.revealWord()
 		break
 
 	case -2:

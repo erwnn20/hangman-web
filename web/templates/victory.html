@@ -1,0 +1,29 @@
+{{ define "victory" }}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="shortcut icon" type="x-icon" href="/resources/icon.png">
+    <title>Hangman</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+
+<body class="hangman-background">
+
+    <form class="exitbutton" action="/exit/">
+        <button class="btn" type="submit" name="exit-btn" value="exit">Exit</button>
+    </form>
+    <div class="txtcenter endgame">
+        <h1 class="victory-heading">VICTORY</h1>
+        <img src="{{ .HangmanPath }}" alt="{{ .HangmanStatus }}"/>
+        <h3>You find the word : {{ .Word }}</h3>
+        <h4 class="guesses-text">In <b>{{ .HangmanStatus }} / {{ .Attempts.max }} Attempts</b></h4>
+        <form action="/newGame/">
+            <button class="playagain-button" name="btn" type="submit" value="newGame"></button>
+        </form>
+    </div>
+</body>
+
+</html>
+{{end}}

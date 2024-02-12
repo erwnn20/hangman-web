@@ -37,7 +37,6 @@ func (Hangman) InitGame(game *Hangman, wordsFile string, lives int) {
 		game.Checked = []string{}
 		game.Status = -3
 	}
-	game.Save.InitSave(game.Save, game.User)
 }
 
 func (game Hangman) initWord(file string) string {
@@ -177,7 +176,6 @@ func (Hangman) Command(game *Hangman, input string) int {
 func (Hangman) SaveGame(game *Hangman, saveName string) bool {
 	game.Save.fileName = game.Save.saveFileName(saveName)
 	if game.Save.fileName != "" {
-		game.Save.InitSave(game.Save, game.User)
 		game.Save.Save(game)
 	} else {
 		game.Message += "Incorrect save name\n"

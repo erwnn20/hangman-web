@@ -32,6 +32,8 @@ var (
 	//paths
 	filepath, _ = os.Getwd()
 
+	exitPath = "/exit/"
+
 	userPath      = "/"
 	userInputPath = "/user-input/"
 
@@ -49,6 +51,10 @@ var (
 	gameButtonsPath = "/game-buttons/"
 	newGamePath     = "/newGame/"
 
+	victoryPath = "/victory/"
+	defeatPath  = "/defeat/"
+	endGamePath = "/endGame/"
+
 	savePageInputPath = "/savePage-input/"
 	savePagePath      = "/savePage/"
 
@@ -60,10 +66,12 @@ var (
 )
 
 func Play() {
-	fmt.Println("serveur lancé")
+	fmt.Println("server lunch")
 
 	data.GameWeb.Lang = data.Lang
 	data.GameWeb.InitWeb(data.GameWeb)
+
+	http.HandleFunc(exitPath, exit)
 
 	http.HandleFunc(userInputPath, userInput)
 	http.HandleFunc(userPath, user)
@@ -85,6 +93,10 @@ func Play() {
 	http.HandleFunc(gameButtonsPath, gameButtons)
 	http.HandleFunc(gamePath, game)
 
+	http.HandleFunc(victoryPath, victory)
+	http.HandleFunc(defeatPath, defeat)
+	http.HandleFunc(endGamePath, endGame)
+
 	http.HandleFunc(savePageInputPath, savePageInput)
 	http.HandleFunc(savePagePath, savePage)
 
@@ -95,6 +107,7 @@ func Play() {
 	http.HandleFunc(errorPath, errorWeb)
 
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir(filepath+"/web/assets"))))
+	http.Handle("/scripts/", http.StripPrefix("/scripts/", http.FileServer(http.Dir(filepath+"/web/scripts"))))
 	http.Handle("/resources/", http.StripPrefix("/resources/", http.FileServer(http.Dir(filepath+"/internal/img"))))
 
 	errListenAndServe := http.ListenAndServe("localhost:8080", nil)
@@ -102,12 +115,12 @@ func Play() {
 		fmt.Printf("%s - errListenAndServe : %s\n", "Play", errListenAndServe)
 		return
 	}
+}
 
-	/*
-		with js
-		http.HandleFunc("/connws/", connWs)
-		http.HandleFunc("/", render)
-	*/
+func exit(w http.ResponseWriter, r *http.Request) {
+	if r.FormValue("exit-btn") == "exit" {
+		http.Redirect(w, r, homePath, http.StatusSeeOther)
+	}
 }
 
 func userInput(w http.ResponseWriter, r *http.Request) {
@@ -123,7 +136,6 @@ func userInput(w http.ResponseWriter, r *http.Request) {
 
 func user(w http.ResponseWriter, _ *http.Request) {
 	data.UserList = web.UpdateUserList()
-	data.GameWeb.Game.Save.InitSave(data.GameWeb.Game.Save, data.GameWeb.Game.User)
 	renderTemplate(w, "user", data)
 }
 
@@ -152,7 +164,7 @@ func homeInput(w http.ResponseWriter, r *http.Request) {
 }
 
 func home(w http.ResponseWriter, _ *http.Request) {
-	renderTemplate(w, "home", data)
+	renderTemplate(w, "index", data)
 }
 
 func difficultyInput(w http.ResponseWriter, r *http.Request) {
@@ -164,7 +176,7 @@ func difficulty(w http.ResponseWriter, r *http.Request) {
 	if data.GameWeb.Difficulty != "" && !data.dataInit {
 		data.GameWeb.Lang = data.Lang
 		data.GameWeb.StartGame(data.GameWeb)
-		data.dataInit = true
+		//data.dataInit = true
 		http.Redirect(w, r, gamePath, http.StatusSeeOther)
 	}
 	renderTemplate(w, "difficulty", data.Lang)
@@ -180,7 +192,7 @@ func scoreboardInput(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, path, http.StatusSeeOther)
 }
 
-func scoreboard(w http.ResponseWriter, r *http.Request) {
+func scoreboard(w http.ResponseWriter, _ *http.Request) {
 	type Page struct {
 		UserList []*web.User
 		Lang     *languages.Languages
@@ -211,7 +223,7 @@ func newGame(w http.ResponseWriter, r *http.Request) {
 }
 
 func gameInput(w http.ResponseWriter, r *http.Request) {
-	data.GameWeb.Input = r.FormValue("text")
+	data.GameWeb.Input = strings.ToLower(r.FormValue("text"))
 	if strings.HasPrefix(data.GameWeb.Input, "-save") {
 		data.GameWeb.SaveCommand["save"] = "-save"
 		data.GameWeb.Input = ""
@@ -240,16 +252,36 @@ func gameButtons(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, gamePath, http.StatusSeeOther)
 }
 
-func game(w http.ResponseWriter, _ *http.Request) {
+func game(w http.ResponseWriter, r *http.Request) {
 
 	data.GameWeb.MakeChoice(data.GameWeb)
 	data.GameWeb.UpdateGame(data.GameWeb)
 
 	if data.GameWeb.Status != 0 {
 		data.GameWeb.EndGame(data.GameWeb)
+		var path = endGamePath
+		if data.GameWeb.Status == 1 {
+			path = victoryPath
+		} else if data.GameWeb.Status == -1 {
+			path = defeatPath
+		}
+
+		http.Redirect(w, r, path, http.StatusSeeOther)
 	}
 
-	renderTemplate(w, "hangman", data.GameWeb)
+	renderTemplate(w, "game", data.GameWeb)
+}
+
+func victory(w http.ResponseWriter, _ *http.Request) {
+	renderTemplate(w, "victory", data.GameWeb)
+}
+
+func defeat(w http.ResponseWriter, _ *http.Request) {
+	renderTemplate(w, "defeat", data.GameWeb)
+}
+
+func endGame(w http.ResponseWriter, _ *http.Request) {
+	renderTemplate(w, "endGame", data.GameWeb)
 }
 
 func savePageInput(w http.ResponseWriter, r *http.Request) {
@@ -353,50 +385,3 @@ func renderTemplate(writer http.ResponseWriter, file string, datas interface{}) 
 	}
 	_ = tmpl.ExecuteTemplate(writer, file, datas)
 }
-
-/*
-func connWs(w http.ResponseWriter, r *http.Request) {
-	var upgrader = websocket.Upgrader{
-		CheckOrigin: func(r *http.Request) bool {
-			return true
-		},
-	}
-
-	ws, err := upgrader.Upgrade(w, r, nil)
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-	defer ws.Close()
-
-	data := Web{}
-	data.initWeb(&data)
-
-	for {
-		errSend := websocket.WriteJSON(ws, &data)
-		if errSend != nil {
-			fmt.Println(errSend)
-			break
-		}
-		data.Game.Message = ""
-
-		errReceive := websocket.ReadJSON(ws, &data)
-		if errReceive != nil {
-			fmt.Println(errReceive)
-			break
-		}
-
-		data.makeChoice(&data)
-		data.updateGame(&data)
-
-		if data.Game.Status != 0 {
-			data.endGame(&data)
-		}
-	}
-	_ = ws.Close()
-}
-
-func render(writer http.ResponseWriter, _ *http.Request) {
-	renderTemplate(writer, "index", nil)
-}
-*/

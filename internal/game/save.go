@@ -30,10 +30,6 @@ func (Save) Save(game *Hangman) {
 	game.Save.initFiles(game.Save, game.User)
 }
 
-func (Save) InitSave(save *Save, user *web.User) {
-	save.initFiles(save, user)
-}
-
 func (Save) initFiles(save *Save, user *web.User) {
 	files, errFiles := os.ReadDir(fmt.Sprintf("%s/internal/saves/%s/", filepath, user.Name))
 	if errFiles != nil {
@@ -64,7 +60,8 @@ func (Save) Start(game *Hangman, saveName string) bool {
 	var data []byte
 	for {
 		if saveName == "" {
-			saveName = game.Save.selectSave("")[0]
+			fmt.Println("error save name start")
+			return false
 		}
 		if saveName != "exit" {
 			var errData error
@@ -89,7 +86,6 @@ func (Save) Start(game *Hangman, saveName string) bool {
 	if errUnmarshal != nil {
 		fmt.Printf("%s - errUnmarshal : %s\n", "Start", errUnmarshal)
 	}
-	game.Save.InitSave(game.Save, game.User)
 	return true
 }
 
@@ -143,12 +139,11 @@ func (save Save) selectSave(msg string) []string {
 
 func (Save) Delete(save *Save, user *web.User, fileName string) {
 	if fileName != "" {
-		errRemove := os.Remove(filepath + "/internal/saves/" + fileName)
+		errRemove := os.Remove(fmt.Sprintf("%s/internal/saves/%s/%s", filepath, user.Name, fileName))
 		if errRemove != nil {
 			fmt.Printf("%s - errRemove : %s\n", "Delete", errRemove)
 		}
 	}
-	save.initFiles(save, user)
 	fmt.Printf("%s deleted\n", fileName)
 }
 
@@ -159,7 +154,7 @@ func (save Save) saveFileName(saveName string) string {
 			return ""
 		}
 	}
-	return save.fileName /*fmt.Sprintf("%s/%s", user.Name, save.fileName)*/
+	return save.fileName
 }
 
 func (save Save) checkFileName() bool {

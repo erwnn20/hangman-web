@@ -1,0 +1,36 @@
+{{ define "user" }}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="shortcut icon" type="x-icon" href="/resources/icon.png">
+    <title>Hangman</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+
+<body class="hangman-background">
+    <form class="user" action="/user-input/">
+        <input type="text" placeholder="New User" name="userName">
+    </form>
+    <div class="page-user">
+        {{ if .UserList }}
+            {{ range .UserList }}
+                <div class="user-block">
+                    <h3>{{ .Name }}</h3>
+                    <h4>Game Played : {{ .GamesPlayed }}</h4>
+                    <h4>Total stat : {{ .GamesPlayed }}/{{ .Wins }}/{{ .Loses }}</h4>
+                    <h4>Average attempts : {{ .MoyAttempts }}</h4>
+                    <form action="/user-input/">
+                        <button class="btn" name="userName" type="submit" value="{{ .Name }}">Select</button>
+                    </form>
+                </div>
+            {{end}}
+        {{ else }}
+            <p>no user</p>
+        {{end}}
+    </div>
+</body>
+
+</html>
+{{end}}

@@ -1,0 +1,31 @@
+{{ define "lang" }}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="shortcut icon" type="x-icon" href="/resources/icon.png">
+    <title>Hangman</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+
+<body class="hangman-background">
+    <form class="exitbutton" action="/exit/">
+        <button class="btn" type="submit" name="exit-btn" value="exit">Exit</button>
+    </form>
+    <div class="txttop">
+        <h1>Choose your language</h1>
+        <p>Current language : {{ .Name }}</p>
+    </div>
+    <div class="page-language">
+        <form class="center-button" action="/lang-input/" >
+            <button class="language-button" id="eng" name="btn" type="submit" value="eng" class="lang-button"></button>
+            <button class="language-button" id="fra" name="btn" type="submit" value="fra" class="lang-button"></button>
+            <button class="language-button" id="esp" name="btn" type="submit" value="esp" class="lang-button"></button>
+        </form>
+
+</body>
+
+</html>
+
+{{end}}

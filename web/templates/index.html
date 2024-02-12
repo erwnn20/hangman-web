@@ -1,0 +1,31 @@
+{{ define "index" }}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="shortcut icon" type="x-icon" href="/resources/icon.png">
+    <title>Hangman</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+
+<body class="hangman-background">
+    <div class="page">
+        <div class="center">
+            <h1>Hangman-Web</h1>
+            <h3>Welcome {{ .GameWeb.Game.User.Name }}</h3>
+            <div class="vbutton">
+                <form action="/home-input/">
+                    <button class="btn" name="btn" type="submit" value="play">Play</button>
+                    <button class="btn" name="btn" type="submit" value="saves">Save</button>
+                    <button class="btn" name="btn" type="submit" value="lang">Language</button>
+                    <button class="btn" name="btn" type="submit" value="scoreboard">Scoreboard</button>
+                    <button class="btn" name="btn" type="submit" value="user">Change user</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
+{{end}}
