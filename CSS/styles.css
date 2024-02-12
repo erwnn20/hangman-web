@@ -43,11 +43,30 @@ body {
     display: flex;
     justify-content: center;
 }
+
 .txttop {
     font-size: 25px;
     display: flex;
     justify-content: center;
 }
+
+.txtcenter {
+    font-size: 25px;
+    display: flex;
+    height: 90%;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.victory-heading {
+    color:gold;
+}
+
+.defeat-heading {
+    color:red;
+}
+
 button {
     cursor: pointer;
     padding: 10px 20px;
@@ -62,6 +81,15 @@ button {
     position: absolute;
     top: 0;
     right: 0;
+}
+
+.playagain-button{
+    height: 100%;
+}
+
+.play-again {
+    width: 70px;
+    height: 70px;
 }
 
 .vbutton {
@@ -85,13 +113,13 @@ button {
     box-sizing: border-box;
 }
 
-.center-button{
+.center-button {
     display: flex;
     align-content: center;
     gap: 30px;
 }
 
-.language-button{
+.language-button {
     display: flex;
     height: 200px;
 }
@@ -194,7 +222,7 @@ button {
     color: #28a745;
 }
 
-.user{
+.user {
     display: flex;
     justify-content: center;
     align-items: flex-end;
@@ -207,9 +235,11 @@ button {
     font-weight: 400;
     border: 1px medium black;
 }
+
 .user input[type="text"]::placeholder {
     font-weight: bold;
 }
+
 .cbutton a {
     position: relative;
 }
@@ -457,7 +487,8 @@ button {
         max-width: 50%;
         max-height: 50%;
     }
-    .scoreboard{
+
+    .scoreboard {
         width: auto;
     }
 }
