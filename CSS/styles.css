@@ -71,6 +71,20 @@ button {
     cursor: pointer;
     padding: 10px 20px;
     font-size: 16px;
+    border-radius: 8%;
+    border-color: transparent;
+    color: white;
+    background-color:#868788;
+}
+
+button:hover {
+    cursor: pointer;
+    padding: 10px 20px;
+    font-size: 16px;
+    border-radius: 8%;
+    border-color: transparent;
+    color: white;
+    background-color:#9e9e9e;
 }
 
 .exitbutton {
@@ -81,6 +95,7 @@ button {
     position: absolute;
     top: 0;
     right: 0;
+    padding: 10px 10px;
 }
 
 .playagain-button{
