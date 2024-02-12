@@ -150,7 +150,7 @@ button:hover {
 }
 
 .save {
-    width: 700px;
+    width: 900px;
     height: 80px;
     padding: 20px;
     margin: 10px;
@@ -198,6 +198,40 @@ button:hover {
     background-color: #c82333;
 }
 
+.scoreboardv2{
+    width: 900px;
+    padding: 20px;
+    background: linear-gradient(to right, #f9f9f9, #81e9e2);
+    border-radius: 8px;
+    box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.4);
+    margin: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.scoreboardv2 h3 {
+    margin: 5px 0;
+    font-size: 18px;
+    padding: 0px 40px;
+}
+
+.scoreboardv2 h3:first-child {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.scoreboardv2 h3:nth-child(2) {
+    color: #8f8389;
+}
+
+.scoreboardv2 h3:nth-child(3) {
+    color: #007bff;
+}
+
+.scoreboardv2 h3:last-child {
+    color: #28a745;
+}
 
 .page-user {
     display: flex;
