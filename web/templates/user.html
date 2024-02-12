@@ -40,17 +40,10 @@
             align-items: center;
             margin-left: 10px;
             gap: 10px;
-            
-            /*width: 50%;
-            background-color: rgb(145, 0, 0);*/
         }
 
         .user-infos p {
             font-size: x-small;
-        }
-        
-        .user-infos img {
-            height: 90%;
         }
 
         .user-button {
@@ -74,10 +67,9 @@
             {{ range .UserList }}
                 <div class="user-block">
                     <div class="user-infos">
-                        <!-- ? <img src="profile pic" alt="profile pic"/>-->
                         <h4 class="user-name">{{ .Name }}</h4>
-                        <p>Win rate : {{ .WinRate }}%</p>
-                        <p>Total stat : {{ .Wins }}/{{ .Loses }}</p>
+                        <p>Game Played : {{ .GamesPlayed }}</p>
+                        <p>Total stat : {{ .GamesPlayed }}/{{ .Wins }}/{{ .Loses }}</p>
                         <p>Average attempts : {{ .MoyAttempts }}</p>
                     </div>
                     <div class="user-button">
