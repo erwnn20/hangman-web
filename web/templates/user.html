@@ -1,0 +1,89 @@
+{{define "user" }}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        #user-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .user-block {
+            background-color: rgba(65, 65, 65,0.5);
+            width: 100%;
+            height: 40px;
+            border-radius: 5px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .user-infos {
+            height: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-left: 10px;
+            gap: 10px;
+        }
+
+        .user-infos p {
+            font-size: x-small;
+        }
+
+        .user-button {
+            display: flex;
+        }
+        .user-button form {
+            margin-right: 10px;
+        }
+    </style>
+
+    <h2>Welcome to Hangman-Web</h2>
+
+    <h3>Who Play ?</h3>
+    <form action="/user-input/">
+        <label for="">New user : </label>
+        <input type="text" id="userName" name="userName"/>
+    </form>
+
+    <div id="user-list">
+        {{ if .UserList }}
+            {{ range .UserList }}
+                <div class="user-block">
+                    <div class="user-infos">
+                        <h4 class="user-name">{{ .Name }}</h4>
+                        <p>Game Played : {{ .GamesPlayed }}</p>
+                        <p>Total stat : {{ .GamesPlayed }}/{{ .Wins }}/{{ .Loses }}</p>
+                        <p>Average attempts : {{ .MoyAttempts }}</p>
+                    </div>
+                    <div class="user-button">
+                        <form action="/user-input/">
+                            <button name="userName" type="submit" value="{{ .Name }}">select</button>
+                        </form>
+                    </div>
+                </div>
+            {{end}}
+        {{ else }}
+            <p>no user</p>
+        {{end}}
+    </div>
+
+</body>
+</html>
+{{end}}

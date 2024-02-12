@@ -1,7 +1,9 @@
 package main
 
-import "fmt"
+import (
+	handler "hangman-web/web"
+)
 
 func main() {
-	fmt.Println("hello")
+	handler.Play()
 }
