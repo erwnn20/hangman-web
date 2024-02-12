@@ -228,7 +228,6 @@ func (Web) EndGame(web *Web) {
 		break
 	}
 
-	fmt.Println(web.Game.User)
 	web.Game.User.SaveUser()
 	web.EndGameStr = output
 }

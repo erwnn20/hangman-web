@@ -41,6 +41,9 @@ var (
 	difficultyPath      = "/diff/"
 	difficultyInputPath = "/diff-input/"
 
+	scoreboardInputPath = "/scoreboard-input/"
+	scoreboardPath      = "/scoreboard/"
+
 	gamePath        = "/hangman/"
 	gameInputPath   = "/game-input/"
 	gameButtonsPath = "/game-buttons/"
@@ -73,6 +76,9 @@ func Play() {
 		http.HandleFunc(difficultyInputPath, difficultyInput)
 		http.HandleFunc(difficultyPath, difficulty)
 	}
+
+	http.HandleFunc(scoreboardInputPath, scoreboardInput)
+	http.HandleFunc(scoreboardPath, scoreboard)
 
 	http.HandleFunc(newGamePath, newGame)
 	http.HandleFunc(gameInputPath, gameInput)
@@ -134,6 +140,9 @@ func homeInput(w http.ResponseWriter, r *http.Request) {
 	if input == "lang" {
 		path = langPath
 	}
+	if input == "scoreboard" {
+		path = scoreboardPath
+	}
 
 	if input == "user" {
 		path = userPath
@@ -159,6 +168,30 @@ func difficulty(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, gamePath, http.StatusSeeOther)
 	}
 	renderTemplate(w, "difficulty", data.Lang)
+}
+
+func scoreboardInput(w http.ResponseWriter, r *http.Request) {
+	var path = scoreboardPath
+	input := r.FormValue("btn")
+	if input == "exit" {
+		path = homePath
+	}
+
+	http.Redirect(w, r, path, http.StatusSeeOther)
+}
+
+func scoreboard(w http.ResponseWriter, r *http.Request) {
+	type Page struct {
+		UserList []*web.User
+		Lang     *languages.Languages
+	}
+
+	var pageData = Page{
+		UserList: web.SortUserList(data.UserList),
+		Lang:     data.Lang,
+	}
+
+	renderTemplate(w, "scoreboard", pageData)
 }
 
 func newGame(w http.ResponseWriter, r *http.Request) {

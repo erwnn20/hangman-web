@@ -6,6 +6,7 @@ import (
 	"hangman-web/pkg/utils"
 	"io/ioutil"
 	"os"
+	"sort"
 	"strings"
 )
 
@@ -108,4 +109,24 @@ func saveUserList(userList map[string]*User) {
 	for _, u := range userList {
 		u.SaveUser()
 	}
+}
+
+func SortUserList(userList map[string]*User) []*User {
+	var userArray []*User
+	for _, user := range userList {
+		user.updateStats(user)
+		userArray = append(userArray, user)
+	}
+
+	sort.Slice(userArray, func(i, j int) bool {
+		if userArray[i].Wins == userArray[j].Wins {
+			if userArray[i].WinRate == userArray[j].WinRate {
+				return userArray[i].MoyAttempts < userArray[j].MoyAttempts
+			}
+			return userArray[i].WinRate > userArray[j].WinRate
+		}
+		return userArray[i].Wins > userArray[j].Wins
+	})
+
+	return userArray
 }
