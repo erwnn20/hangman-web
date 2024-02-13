@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"hangman-web/pkg/utils"
 	"hangman-web/pkg/utils/languages"
-	webUser "hangman-web/web/users"
+	"os"
 	"slices"
 	"strings"
 )
@@ -30,14 +30,24 @@ type Web struct {
 	EndGameStr       string
 }
 
-func (Web) InitWeb(web *Web) {
+func (Web) InitWeb(web *Web, mode int) {
 	web.Game = new(Hangman)
 	web.Attempts = make(map[string]int)
 	web.SaveCommand = make(map[string]string)
 	web.TriedLettersList = make([]string, 0)
-	web.Game.User = new(webUser.User)
+	web.Game.User = new(User)
 	web.Game.Save = new(Save)
 	web.UpdateGame(web)
+	if mode == 0 {
+		errMkdirSaves := os.Mkdir(filepath+"/internal/saves/", os.ModePerm)
+		if errMkdirSaves != nil {
+			fmt.Printf("%s - errMkdirSave : %s\n", "InitWeb", errMkdirSaves)
+		}
+		errMkdirUsers := os.Mkdir(filepath+"/web/users/", os.ModePerm)
+		if errMkdirUsers != nil {
+			fmt.Printf("%s - errMkdirUsers : %s\n", "InitWeb", errMkdirUsers)
+		}
+	}
 }
 
 func (Web) StartGame(web *Web) {

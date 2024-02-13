@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"hangman-web/pkg/utils"
-	web "hangman-web/web/users"
 	"io/ioutil"
 	"os"
 	"slices"
@@ -30,7 +29,7 @@ func (Save) Save(game *Hangman) {
 	game.Save.initFiles(game.Save, game.User)
 }
 
-func (Save) initFiles(save *Save, user *web.User) {
+func (Save) initFiles(save *Save, user *User) {
 	files, errFiles := os.ReadDir(fmt.Sprintf("%s/internal/saves/%s/", filepath, user.Name))
 	if errFiles != nil {
 		fmt.Printf("%s - errFiles : %s\n", "initFiles", errFiles)
@@ -73,7 +72,7 @@ func (Save) Start(game *Hangman, saveName string) bool {
 				break
 			} else {
 				fmt.Printf("%s is empty, please select another save\n", saveName)
-				game.Save.Delete(game.Save, game.User, saveName)
+				game.Save.Delete(game.User, saveName)
 				saveName = ""
 			}
 		} else {
@@ -137,7 +136,7 @@ func (save Save) selectSave(msg string) []string {
 	return input
 }
 
-func (Save) Delete(save *Save, user *web.User, fileName string) {
+func (Save) Delete(user *User, fileName string) {
 	if fileName != "" {
 		errRemove := os.Remove(fmt.Sprintf("%s/internal/saves/%s/%s", filepath, user.Name, fileName))
 		if errRemove != nil {

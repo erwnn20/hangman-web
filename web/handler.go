@@ -1,11 +1,10 @@
-package handler
+package web
 
 import (
 	"fmt"
 	hangman "hangman-web/internal/game"
 	"hangman-web/pkg/utils"
 	"hangman-web/pkg/utils/languages"
-	"hangman-web/web/users"
 	"html/template"
 	"net/http"
 	"os"
@@ -18,14 +17,14 @@ type Page struct {
 	GameWeb  *hangman.Web
 	dataInit bool
 	saveName string
-	UserList map[string]*web.User
+	UserList map[string]*hangman.User
 }
 
 var data = Page{
 	GameWeb:  new(hangman.Web),
 	dataInit: false,
 	Lang:     &languages.English,
-	UserList: make(map[string]*web.User),
+	UserList: make(map[string]*hangman.User),
 }
 
 var (
@@ -69,7 +68,7 @@ func Play() {
 	fmt.Println("server lunch")
 
 	data.GameWeb.Lang = data.Lang
-	data.GameWeb.InitWeb(data.GameWeb)
+	data.GameWeb.InitWeb(data.GameWeb, 0)
 
 	http.HandleFunc(exitPath, exit)
 
@@ -135,7 +134,7 @@ func userInput(w http.ResponseWriter, r *http.Request) {
 }
 
 func user(w http.ResponseWriter, _ *http.Request) {
-	data.UserList = web.UpdateUserList()
+	data.UserList = hangman.UpdateUserList()
 	renderTemplate(w, "user", data)
 }
 
@@ -194,12 +193,12 @@ func scoreboardInput(w http.ResponseWriter, r *http.Request) {
 
 func scoreboard(w http.ResponseWriter, _ *http.Request) {
 	type Page struct {
-		UserList []*web.User
+		UserList []*hangman.User
 		Lang     *languages.Languages
 	}
 
 	var pageData = Page{
-		UserList: web.SortUserList(data.UserList),
+		UserList: hangman.SortUserList(data.UserList),
 		Lang:     data.Lang,
 	}
 
@@ -295,7 +294,7 @@ func savePageInput(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if del != "" {
-		data.GameWeb.Game.Save.Delete(data.GameWeb.Game.Save, data.GameWeb.Game.User, del)
+		data.GameWeb.Game.Save.Delete(data.GameWeb.Game.User, del)
 	}
 
 	input := r.FormValue("btn")
@@ -327,7 +326,7 @@ func savePage(w http.ResponseWriter, _ *http.Request) {
 	for _, save := range data.GameWeb.SaveList {
 		temp.SaveName = save
 		temp.Lang = output.Lang
-		temp.GameWeb.InitWeb(&temp.GameWeb)
+		temp.GameWeb.InitWeb(&temp.GameWeb, 1)
 		temp.GameWeb.Game.User = data.GameWeb.Game.User
 		temp.GameWeb.Game.Save.Start(temp.GameWeb.Game, save)
 		temp.GameWeb.UpdateGame(&temp.GameWeb)

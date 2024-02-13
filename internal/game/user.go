@@ -1,4 +1,4 @@
-package web
+package game
 
 import (
 	"encoding/json"
@@ -9,8 +9,6 @@ import (
 	"sort"
 	"strings"
 )
-
-var filepath, _ = os.Getwd()
 
 type User struct {
 	Name        string

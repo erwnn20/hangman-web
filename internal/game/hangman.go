@@ -3,7 +3,6 @@ package game
 import (
 	"fmt"
 	"hangman-web/pkg/utils"
-	webUser "hangman-web/web/users"
 	"math/rand"
 	"os"
 	"strings"
@@ -18,7 +17,7 @@ type Hangman struct {
 	Message        string
 	Status         int
 	Save           *Save
-	User           *webUser.User
+	User           *User
 }
 
 var filepath, _ = os.Getwd()
