@@ -15,29 +15,17 @@
         <a href="play.html"><button type="submit" name="exit" value="exit">Exit</button></a>
     </div>
     <div class="page-game">
-        <div class="game-modal">
-            <div class="content">
-                <img src="#" alt="gif">
-                <h4>Game Over!</h4>
-                <p>The correct word was: <b>rainbow</b></p>
-                <button class="play-again">Play Again</button>
-            </div>
-        </div>
         <div class="container">
             <div class="game-box">
-                <ul class="word-display">
-                    <li class="letter"></li>
-                    <li class="letter">a</li>
-                    <li class="letter"></li>
-                    <li class="letter"></li>
-                    <li class="letter"></li>
-                </ul>
-
+                <h3 class="word-display">_ H _ M</h3>
                 <h4 class="guesses-text">Incorrect guesses: <b>0 / 10</b></h4>
                 <div class="search">
                     <form action="">
-                        <input type="text" placeholder="Enter the word" name="search">
+                        <input type="text" placeholder="Enter the word" name="search" autocomplete="off">
                         <button type="submit">Send</button>
+                    </form>
+                    <form action="">
+                        <button class="savebutton" type="submit">Save</button>
                     </form>
                 </div>
                 <div class="keyboard"></div>
