@@ -67,7 +67,7 @@ func UpdateUserList() map[string]*User {
 	}
 	for _, f := range files {
 		var userTemp User
-		if strings.HasSuffix(f.Name(), ".json") {
+		if len(f.Name()) > 5 && strings.HasSuffix(f.Name(), ".json") {
 			dataFile, errFile := ioutil.ReadFile(filepath + "/web/users/" + f.Name())
 			if errFile != nil {
 				fmt.Printf("%s - errFile : %s\n", "UpdateUserList", errFile)
@@ -78,6 +78,11 @@ func UpdateUserList() map[string]*User {
 			}
 			userTemp.updateStats(&userTemp)
 			tempList[userTemp.Name] = &userTemp
+		} else {
+			errRemove := os.Remove(filepath + "/web/users/" + f.Name())
+			if errRemove != nil {
+				fmt.Printf("%s - errUnmarshal : %s\n", "UpdateUserList", errRemove)
+			}
 		}
 	}
 	return tempList
