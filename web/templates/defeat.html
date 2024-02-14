@@ -11,13 +11,13 @@
 
 <body class="hangman-background">
     <form class="exitbutton" action="/exit/">
-        <button class="btn" type="submit" name="exit-btn" value="exit">Exit</button>
+        <button class="btn" type="submit" name="exit-btn" value="exit">{{ .Lang.Words.btnExit }}</button>
     </form>
     <div class="txtcenter endgame">
-        <h1 class="defeat-heading">DEFEAT</h1>
+        <h1 class="defeat-heading">{{ .Lang.Words.defeatTxtHeading }}</h1>
         <img src="{{ .HangmanPath }}" alt="{{ .HangmanStatus }}" />
         <h4 class="word-display">{{ .Word }}</h4>
-        <h3>The word was : {{ .EndGameStr }}</h3>
+        <h3>{{ .Lang.Words.defeatTxtWord }} : {{ .EndGameStr }}</h3>
         <form action="/newGame/">
             <button class="playagain-button" name="btn" type="submit" value="newGame"></button>
         </form>

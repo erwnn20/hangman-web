@@ -152,7 +152,7 @@ func (game Hangman) Reveal() {
 
 func (Hangman) Command(game *Hangman, input string) int {
 	if input == "-test" {
-		game.Message += fmt.Sprintln("Test command")
+		game.Message += fmt.Sprintln(game.User.Lang.Words["hangCommandTest"])
 		return -2
 	}
 
@@ -168,7 +168,7 @@ func (Hangman) Command(game *Hangman, input string) int {
 		}
 	}
 
-	game.Message += fmt.Sprintln("Unknown command")
+	game.Message += fmt.Sprintln(game.User.Lang.Words["hangCommandUnknown"])
 	return 0
 }
 
@@ -177,7 +177,7 @@ func (Hangman) SaveGame(game *Hangman, saveName string) bool {
 	if game.Save.fileName != "" {
 		game.Save.Save(game)
 	} else {
-		game.Message += "Incorrect save name\n"
+		game.Message += fmt.Sprintln(game.User.Lang.Words["hangSaveIncorrect"])
 		return false
 	}
 	return true

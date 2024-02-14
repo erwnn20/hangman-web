@@ -12,13 +12,13 @@
 <body class="hangman-background">
 
     <form class="exitbutton" action="/exit/">
-        <button class="btn" type="submit" name="exit-btn" value="exit">Exit</button>
+        <button class="btn" type="submit" name="exit-btn" value="exit">{{ .Lang.Words.btnExit }}</button>
     </form>
     <div class="txtcenter endgame">
-        <h1 class="victory-heading">VICTORY</h1>
+        <h1 class="victory-heading">{{ .Lang.Words.victoryTxtHeading }}</h1>
         <img src="{{ .HangmanPath }}" alt="{{ .HangmanStatus }}"/>
-        <h3>You find the word : {{ .Word }}</h3>
-        <h4 class="guesses-text">In <b>{{ .HangmanStatus }} / {{ .Attempts.max }} Attempts</b></h4>
+        <h3>{{ .Lang.Words.victoryTxtWord }} : {{ .Word }}</h3>
+        <h4 class="guesses-text">{{ .Lang.Words.victoryTxtIn }} <b>{{ .HangmanStatus }} / {{ .Attempts.max }} {{ .Lang.Words.victoryTxtAttempts }}</b></h4>
         <form action="/newGame/">
             <button class="playagain-button" name="btn" type="submit" value="newGame"></button>
         </form>

@@ -11,23 +11,23 @@
 
 <body class="hangman-background">
     <form class="user" action="/user-input/">
-        <input type="text" placeholder="New User" name="userName">
+        <input type="text" placeholder="{{ .Lang.Words.userPlaceholder }}" name="userName">
     </form>
     <div class="page-user">
         {{ if .UserList }}
             {{ range .UserList }}
                 <div class="user-block">
                     <h3>{{ .Name }}</h3>
-                    <h4>Game Played : {{ .GamesPlayed }}</h4>
-                    <h4>Total stat : {{ .GamesPlayed }}/{{ .Wins }}/{{ .Loses }}</h4>
-                    <h4>Average attempts : {{ .MoyAttempts }}</h4>
+                    <h4>{{ .Lang.Words.userTxtGamePlayed }} : {{ .GamesPlayed }}</h4>
+                    <h4>{{ .Lang.Words.userTxtTotStat }} : {{ .GamesPlayed }}/{{ .Wins }}/{{ .Loses }}</h4>
+                    <h4>{{ .Lang.Words.userTxtAvgAtt }} : {{ .MoyAttempts }}</h4>
                     <form action="/user-input/">
-                        <button class="btn" name="userName" type="submit" value="{{ .Name }}">Select</button>
+                        <button class="btn" name="userName" type="submit" value="{{ .Name }}">{{ .Lang.Words.userBtnSelect }}</button>
                     </form>
                 </div>
             {{end}}
         {{ else }}
-            <p>no user</p>
+            <p>{{ .Lang.Words.userTxtNoUser }}</p>
         {{end}}
     </div>
 </body>

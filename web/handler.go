@@ -15,17 +15,17 @@ import (
 type Page struct {
 	Lang     *languages.Languages
 	GameWeb  *hangman.Web
-	dataInit bool
 	saveName string
 	UserList map[string]*hangman.User
 }
 
 var data = Page{
 	GameWeb:  new(hangman.Web),
-	dataInit: false,
 	Lang:     &languages.English,
 	UserList: make(map[string]*hangman.User),
 }
+
+const port = 8080
 
 var (
 	//paths
@@ -65,8 +65,6 @@ var (
 )
 
 func Play() {
-	fmt.Println("server lunch")
-
 	data.GameWeb.Lang = data.Lang
 	data.GameWeb.InitWeb(data.GameWeb, 0)
 
@@ -78,11 +76,8 @@ func Play() {
 	http.HandleFunc(homeInputPath, homeInput)
 	http.HandleFunc(homePath, home)
 
-	if !data.dataInit {
-		data.GameWeb.Difficulty = ""
-		http.HandleFunc(difficultyInputPath, difficultyInput)
-		http.HandleFunc(difficultyPath, difficulty)
-	}
+	http.HandleFunc(difficultyInputPath, difficultyInput)
+	http.HandleFunc(difficultyPath, difficulty)
 
 	http.HandleFunc(scoreboardInputPath, scoreboardInput)
 	http.HandleFunc(scoreboardPath, scoreboard)
@@ -109,7 +104,8 @@ func Play() {
 	http.Handle("/scripts/", http.StripPrefix("/scripts/", http.FileServer(http.Dir(filepath+"/web/scripts"))))
 	http.Handle("/resources/", http.StripPrefix("/resources/", http.FileServer(http.Dir(filepath+"/internal/img"))))
 
-	errListenAndServe := http.ListenAndServe("localhost:8080", nil)
+	fmt.Printf("server lunched\nTo play go to (Ctrl + Clic) :  http://localhost:%d\n", port)
+	errListenAndServe := http.ListenAndServe(fmt.Sprintf("localhost:%d", port), nil)
 	if errListenAndServe != nil {
 		fmt.Printf("%s - errListenAndServe : %s\n", "Play", errListenAndServe)
 		return
@@ -172,13 +168,12 @@ func difficultyInput(w http.ResponseWriter, r *http.Request) {
 }
 
 func difficulty(w http.ResponseWriter, r *http.Request) {
-	if data.GameWeb.Difficulty != "" && !data.dataInit {
+	if data.GameWeb.Difficulty != "" {
 		data.GameWeb.Lang = data.Lang
 		data.GameWeb.StartGame(data.GameWeb)
-		//data.dataInit = true
 		http.Redirect(w, r, gamePath, http.StatusSeeOther)
 	}
-	renderTemplate(w, "difficulty", data.Lang)
+	renderTemplate(w, "difficulty", data)
 }
 
 func scoreboardInput(w http.ResponseWriter, r *http.Request) {
@@ -201,7 +196,6 @@ func scoreboard(w http.ResponseWriter, _ *http.Request) {
 		UserList: hangman.SortUserList(data.UserList),
 		Lang:     data.Lang,
 	}
-
 	renderTemplate(w, "scoreboard", pageData)
 }
 
@@ -209,12 +203,10 @@ func newGame(w http.ResponseWriter, r *http.Request) {
 	input := r.FormValue("btn")
 	var path = errorPath
 	if input == "newGame" {
-		data.dataInit = false
 		data.GameWeb.Difficulty = ""
 		path = difficultyPath
 	}
 	if input == "exit" {
-		data.dataInit = false
 		data.GameWeb.Difficulty = ""
 		path = homePath
 	}
@@ -350,9 +342,8 @@ func langInput(w http.ResponseWriter, r *http.Request) {
 		data.Lang = &languages.Spanish
 	}
 
-	if input == "exit" {
-		path = homePath
-	}
+	data.GameWeb.Game.User.Lang = data.Lang
+	data.GameWeb.Game.User.SaveUser()
 	http.Redirect(w, r, path, http.StatusSeeOther)
 }
 
@@ -364,7 +355,6 @@ func errorInput(w http.ResponseWriter, r *http.Request) {
 	input := r.FormValue("btn")
 	var path = errorPath
 	if input == "exit" {
-		data.dataInit = false
 		data.GameWeb.Difficulty = ""
 		path = homePath
 	}

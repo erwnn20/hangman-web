@@ -16,30 +16,37 @@
         <div class="container">
             <div class="game-box">
                 <h3 class="word-display">{{ .Word }}</h3>
-                <h4 class="guesses-text">Remaining Attempts : <b>{{ .Attempts.current }} / {{ .Attempts.max }}</b></h4>
+                <h4 class="guesses-text">{{ .Lang.Words.gameTxtRemainingAttempts }} : <b>{{ .Attempts.current }} / {{
+                        .Attempts.max }}</b></h4>
                 {{ if .SaveCommand.save }}
                 <form action="/game-buttons/">
-                    <label>{{ .Lang.Words.saveNameTxt }} : </label>
-                    <input type="text" id="saveName" name="saveName" />
-                    <button class="btn" name="btn" type="submit" value="">{{ .Lang.Words.backBtn }}</button>
+                    <input type="text" id="saveName" name="saveName"
+                        placeholder="{{ .Lang.Words.gamePlaceholderSave }}" />
+                    <button class="btn" name="btn" type="submit" value="">{{ .Lang.Words.gameBtnBack }}</button>
                 </form>
                 {{ else if .SaveCommand.error }}
                 <form action="/game-buttons/">
-                    <label>{{ .Lang.Words.saveErrorTxt }}</label>
-                    <button class="btn" name="crush" type="submit" value="crush">{{ .Lang.Words.crushBtn }}</button>
-                    <button class="btn" name="btn" type="submit" value="">{{ .Lang.Words.backBtn }}</button>
+                    <label>{{ .Lang.Words.gameTxtSaveError }}</label>
+                    <button class="btn" name="crush" type="submit" value="crush">{{ .Lang.Words.gameTxtSaveCrush
+                        }}</button>
+                    <button class="btn" name="btn" type="submit" value="">{{ .Lang.Words.gameBtnBack }}</button>
                 </form>
                 {{ else }}
                 <div class="input">
                     <form action="/game-input/">
-                        <input type="text" placeholder="Enter the word" name="text" autocomplete="off" />
-                        <button class="btn" type="submit">Send</button>
+                        <input type="text" placeholder="{{ .Lang.Words.gamePlaceholderInput }}" name="text"
+                            autocomplete="off" />
+                        <button class="btn" type="submit">{{ .Lang.Words.gameBtnSend }}</button>
                     </form>
                     <form action="/game-buttons/">
-                        <button class="btn" name="btn" type="submit" value="-save">{{ .Lang.Words.saveBtn }}</button>
+                        <button class="btn" name="btn" type="submit" value="-save">{{ .Lang.Words.gameBtnSave }}</button>
                     </form>
                 </div>
-                <input style="visibility: hidden;" id="keyboard" value="{{.TriedLettersList}}"/>
+                <div class="tried">
+                    {{if .TriedLetters}}<h5>{{ .Lang.Words.gameTxtTriedLetters }} : {{ .TriedLetters }}</h5>{{end}}
+                    {{if .TriedWords}}<h5>{{ .Lang.Words.gameTxtTriedWords }} : {{ .TriedWords }}</h5>{{end}}
+                </div>
+                <input style="visibility: hidden;" id="keyboard" value="{{.TriedLettersList}}" />
                 <form class="keyboard" action="/game-input/" method="post">
                     <input type="hidden" id="letterInput" name="text" value="">
                 </form>
@@ -47,8 +54,8 @@
 
             </div>
             <div class="hangman-box" action="/game-input/">
-                <img src="{{ .HangmanPath }}" alt="{{ .HangmanStatus }}"/>
-                <h4>Message : {{ .Message }}</h4>
+                <img src="{{ .HangmanPath }}" alt="{{ .HangmanStatus }}" />
+                <h4>{{ .Message }}</h4>
             </div>
         </div>
     </div>

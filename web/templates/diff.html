@@ -11,18 +11,18 @@
 
 <body>
     <form class="exitbutton" action="/exit/">
-        <button class="btn" type="submit" name="exit-btn" value="exit">Exit</button>
+        <button class="btn" type="submit" name="exit-btn" value="exit">{{ .Lang.Words.btnExit }}</button>
     </form>
     <div class="page">
         <form class="cbutton" action="/diff-input/">
             <button class="game-button easy" name="btn" type="submit" value="0">
-                <h1>Easy</h1>
+                <h1>{{ .Lang.Words.diffBtnEasy }}</h1>
             </button>
             <button class="game-button normal" name="btn" type="submit" value="1">
-                <h1>Normal</h1>
+                <h1>{{ .Lang.Words.diffBtnNormal }}</h1>
             </button>
             <button class="game-button hard" name="btn" type="submit" value="2">
-                <h1>Hard</h1>
+                <h1>{{ .Lang.Words.diffBtnHard }}</h1>
             </button>
         </form>
     </div>

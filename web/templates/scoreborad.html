@@ -11,11 +11,11 @@
 
 <body class="hangman-background">
     <form class="exitbutton" action="/exit/">
-        <button class="btn" type="submit" name="exit-btn" value="exit">Exit</button>
+        <button class="btn" type="submit" name="exit-btn" value="exit">{{ .Lang.Words.btnExit }}</button>
     </form>
     
     <div class="txttop">
-        <h1>Scoreboard</h1>
+        <h1>{{ .Lang.Words.scoreboardTxtHeading }}</h1>
     </div>
     <div class="page-scoreboard">
 
@@ -23,13 +23,13 @@
             {{ range .UserList }}
             <div class="scoreboard">
                 <h3>{{ .Name }}</h3>
-                <h4>Wins : {{ .Wins }} / {{ .GamesPlayed }}</h4>
-                <h4>Win rate : {{ .WinRate }} %</h4>
-                <h4>Average attempts : {{ .MoyAttempts }}</h4>
+                <h4>{{ .Lang.Words.scoreboardTxtWins }} : {{ .Wins }} / {{ .GamesPlayed }}</h4>
+                <h4>{{ .Lang.Words.scoreboardTxtWinRate }} : {{ .WinRate }} %</h4>
+                <h4>{{ .Lang.Words.userTxtAvgAtt }} : {{ .MoyAttempts }}</h4>
             </div>
             {{end}}
         {{ else }}
-        <p>no user</p>
+        <p>{{ .Lang.Words.userTxtNoUser }}</p>
         {{end}}
     </div>
 </body>

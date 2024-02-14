@@ -40,11 +40,11 @@ func (Web) InitWeb(web *Web, mode int) {
 	web.UpdateGame(web)
 	if mode == 0 {
 		errMkdirSaves := os.Mkdir(filepath+"/internal/saves/", os.ModePerm)
-		if errMkdirSaves != nil {
+		if errMkdirSaves != nil && !strings.Contains(errMkdirSaves.Error(), "already exists") {
 			fmt.Printf("%s - errMkdirSave : %s\n", "InitWeb", errMkdirSaves)
 		}
 		errMkdirUsers := os.Mkdir(filepath+"/web/users/", os.ModePerm)
-		if errMkdirUsers != nil {
+		if errMkdirUsers != nil && !strings.Contains(errMkdirUsers.Error(), "already exists") {
 			fmt.Printf("%s - errMkdirUsers : %s\n", "InitWeb", errMkdirUsers)
 		}
 	}
@@ -155,12 +155,12 @@ func (Web) MakeChoice(web *Web) {
 	var input = utils.CheckInput(web.Input)
 
 	if len(input) == 0 {
-		web.Game.Message += "Incorrect input\n"
+		web.Game.Message += web.Lang.Words["hangTxtIncorrectInput"] + "\n"
 	} else if slices.Contains(web.Game.Checked, input) {
 		if strings.Contains(web.Game.WordToFind, input) {
-			web.Game.Message += fmt.Sprintf("\"%s\" has already been revealed\n", strings.ToUpper(input))
+			web.Game.Message += fmt.Sprintf("\"%s\" %s\n", strings.ToUpper(input), web.Lang.Words["hangTxtAlreadyReveal"])
 		} else {
-			web.Game.Message += fmt.Sprintf("\"%s\" has already been tried\n", strings.ToUpper(input))
+			web.Game.Message += fmt.Sprintf("\"%s\" %s\n", strings.ToUpper(input), web.Lang.Words["hangTxtAlreadyTried"])
 		}
 	} else if input[0] == '-' {
 		web.Game.Status = web.Game.Command(web.Game, input)
@@ -173,9 +173,9 @@ func (Web) MakeChoice(web *Web) {
 					time++
 				}
 			}
-			web.Game.Message += fmt.Sprintf("\"%s\" is present %d times in the word\n", strings.ToUpper(input), time)
+			web.Game.Message += fmt.Sprintf("\"%s\" %s %d %s\n", strings.ToUpper(input), web.Lang.Words["hangTxtPresent"], time, web.Lang.Words["hangTxtTime"])
 		} else {
-			web.Game.Message += fmt.Sprintf("\"%s\" is not present in the word\n", strings.ToUpper(input))
+			web.Game.Message += fmt.Sprintf("\"%s\" %s\n", strings.ToUpper(input), web.Lang.Words["hangTxtNotPresent"])
 			web.Game.Attempts--
 		}
 		utils.ListAddS(&web.Game.Checked, input)
@@ -183,7 +183,7 @@ func (Web) MakeChoice(web *Web) {
 		if web.Game.WordToFind == input {
 			web.Game.Reveal()
 		} else {
-			web.Game.Message += fmt.Sprintf("\"%s\" is not the word\n", strings.ToUpper(input))
+			web.Game.Message += fmt.Sprintf("\"%s\" %s\n", strings.ToUpper(input), web.Lang.Words["hangTxtNotWord"])
 			web.Game.Attempts -= 2
 			utils.ListAddS(&web.Game.Checked, input)
 		}
@@ -222,20 +222,22 @@ func (Web) EndGame(web *Web) {
 		break
 
 	case -2:
-		output += fmt.Sprintln("command")
-		output += fmt.Sprintf("The word was : %s", web.revealWord())
+		output += fmt.Sprintln(web.Lang.Words["hangCommandTest"])
+		output += fmt.Sprintf("%s : %s", web.Lang.Words["defeatTxtWord"], web.revealWord())
 		break
 
 	case 2:
-		output += fmt.Sprintln("Game saved")
+		output += fmt.Sprintln(web.Lang.Words["hangEndSaved"])
 		break
 
 	case -3:
-		output += fmt.Sprintln("Error directory file")
+		output += fmt.Sprintln(web.Lang.Words["hangEndErrorWord"])
+		fmt.Println(web.Lang.Words["hangEndErrorWord"])
 		break
 
 	default:
-		output += fmt.Sprintln("Game status error (", web.Game.Status, ")")
+		output += fmt.Sprintf("%s (%d)\n", web.Lang.Words["hangEndErrorStatus"], web.Game.Status)
+		fmt.Printf("%s (%d)\n", web.Lang.Words["hangEndErrorStatus"], web.Game.Status)
 		break
 	}
 

@@ -11,11 +11,11 @@
 
 <body class="hangman-background">
     <form class="exitbutton" action="/exit/">
-        <button class="btn" type="submit" name="exit-btn" value="exit">Exit</button>
+        <button class="btn" type="submit" name="exit-btn" value="exit">{{ .Words.btnExit }}</button>
     </form>
     <div class="txttop">
-        <h1>Choose your language</h1>
-        <p>Current language : {{ .Name }}</p>
+        <h1>{{ .Words.langTxtHeading }}</h1>
+        <p>{{ .Words.langTxtCurrent }} : {{ .Name }}</p>
     </div>
     <div class="page-language">
         <form class="center-button" action="/lang-input/" >

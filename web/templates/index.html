@@ -13,14 +13,14 @@
     <div class="page">
         <div class="center">
             <h1>Hangman-Web</h1>
-            <h3>Welcome {{ .GameWeb.Game.User.Name }}</h3>
+            <h3>{{ .Lang.Words.indexTxtWelcome }} {{ .GameWeb.Game.User.Name }}</h3>
             <div class="vbutton">
                 <form action="/home-input/">
-                    <button class="btn" name="btn" type="submit" value="play">Play</button>
-                    <button class="btn" name="btn" type="submit" value="saves">Save</button>
-                    <button class="btn" name="btn" type="submit" value="lang">Language</button>
-                    <button class="btn" name="btn" type="submit" value="scoreboard">Scoreboard</button>
-                    <button class="btn" name="btn" type="submit" value="user">Change user</button>
+                    <button class="btn" name="btn" type="submit" value="play">{{ .Lang.Words.indexBtnPlay }}</button>
+                    <button class="btn" name="btn" type="submit" value="saves">{{ .Lang.Words.indexBtnSaves }}</button>
+                    <button class="btn" name="btn" type="submit" value="lang">{{ .Lang.Words.indexBtnLanguages }}</button>
+                    <button class="btn" name="btn" type="submit" value="scoreboard">{{ .Lang.Words.indexBtnScoreboard }}</button>
+                    <button class="btn" name="btn" type="submit" value="user">{{ .Lang.Words.indexBtnChangeUser }}</button>
                 </form>
             </div>
         </div>

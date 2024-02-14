@@ -11,7 +11,7 @@
 
 <body class="hangman-background">
     <form class="exitbutton" action="/exit/">
-        <button class="btn" type="submit" name="exit-btn" value="exit">Exit</button>
+        <button class="btn" type="submit" name="exit-btn" value="exit">{{ .Lang.Words.btnExit }}</button>
     </form>
     <div class="page-save">
         {{ if .SavePage }}
@@ -20,18 +20,18 @@
 
                 <h3 class="save-name">{{ .SaveName }}</h3>
                 <h4>{{ .GameWeb.Word }}</h4>
-                <h4>{{ .GameWeb.Attempts.current }}/{{ .GameWeb.Attempts.max }} {{ .Lang.Words.attemptsTxt }}</h4>
+                <h4>{{ .GameWeb.Attempts.current }}/{{ .GameWeb.Attempts.max }} {{ .Lang.Words.gameTxtRemainingAttempts }}</h4>
                 <img src="{{ .GameWeb.HangmanPath }}" alt="{{ .GameWeb.HangmanStatus }}"/>
 
                 <form action="/savePage-input/">
-                    <button class="btn" name="load" type="submit" value="{{ .SaveName }}" class="play-button" >Load</button>
-                    <button class="btn" name="del" type="submit" value="{{ .SaveName }}" class="delete-button">Delete</button>
+                    <button class="btn" name="load" type="submit" value="{{ .SaveName }}" class="play-button" >{{ .Lang.Words.saveBtnLoad }}</button>
+                    <button class="btn" name="del" type="submit" value="{{ .SaveName }}" class="delete-button">{{ .Lang.Words.saveBtnDel }}</button>
                 </form>
 
             </div>
             {{end}}
         {{ else }}
-            <p>{{ .Lang.Words.noSaveTxt }}</p>
+            <p>{{ .Lang.Words.saveTxtNoSave }}</p>
         {{end}}
     </div>
 </body>
