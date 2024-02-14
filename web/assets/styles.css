@@ -387,6 +387,14 @@ body {
     font-size: 2rem;
 }
 
+.game-save {
+    margin: 0;
+}
+
+.endgame .guesses-text {
+    margin: 20px;
+}
+
 .game-box h4 {
     text-align: center;
     font-size: 1.1rem;

@@ -17,7 +17,7 @@
         <h1>{{ .Lang.Words.endgameTxtHeading }}</h1>
         <img src="{{ .HangmanPath }}" alt="{{ .HangmanStatus }}"/>
         <h4 class="word-display">{{ .Word }}</h4>
-        <h4>{{ .EndGameStr }}</h4>
+        <h4 class="game-save">{{ .EndGameStr }}</h4>
         <h4 class="guesses-text">{{ .Lang.Words.gameTxtRemainingAttempts }} : <b>{{ .Attempts.current }} / {{ .Attempts.max }}</b></h4>
         <form action="/newGame/">
             <button class="playagain-button" name="btn" type="submit" value="newGame"></button>
