@@ -151,11 +151,6 @@ func (game Hangman) Reveal() {
 }
 
 func (Hangman) Command(game *Hangman, input string) int {
-	if input == "-test" {
-		game.Message += fmt.Sprintln(game.User.Lang.Words["hangCommandTest"])
-		return -2
-	}
-
 	if len(input) >= 5 && (input == "-save" || input[:6] == "-save ") {
 		var saveName string
 		if len(input) > 6 {

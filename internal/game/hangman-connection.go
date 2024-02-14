@@ -118,6 +118,7 @@ func (Web) updateTried(web *Web) {
 		}
 	}
 	web.TriedWords = tried
+	web.TriedLettersList = []string{}
 	for _, i := range web.Game.Checked {
 		if len(i) == 1 {
 			utils.ListAdd(&web.TriedLettersList, i)
@@ -223,11 +224,6 @@ func (Web) EndGame(web *Web) {
 		web.Game.User.TotAttempts += web.Game.MaxAttempts - web.Game.Attempts
 
 		output += web.revealWord()
-		break
-
-	case -2:
-		output += fmt.Sprintln(web.Lang.Words["hangCommandTest"])
-		output += fmt.Sprintf("%s : %s", web.Lang.Words["defeatTxtWord"], web.revealWord())
 		break
 
 	case 2:
