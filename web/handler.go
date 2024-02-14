@@ -15,7 +15,6 @@ import (
 type Page struct {
 	Lang     *languages.Languages
 	GameWeb  *hangman.Web
-	saveName string
 	UserList map[string]*hangman.User
 }
 
@@ -216,30 +215,49 @@ func newGame(w http.ResponseWriter, r *http.Request) {
 func gameInput(w http.ResponseWriter, r *http.Request) {
 	data.GameWeb.Input = strings.ToLower(r.FormValue("text"))
 	if strings.HasPrefix(data.GameWeb.Input, "-save") {
-		data.GameWeb.SaveCommand["save"] = "-save"
+		data.GameWeb.SaveCommand["command"] = "command"
 		data.GameWeb.Input = ""
 	}
 	http.Redirect(w, r, gamePath, http.StatusSeeOther)
 }
 
 func gameButtons(w http.ResponseWriter, r *http.Request) {
-	crush := r.FormValue("crush")
-	data.GameWeb.SaveCommand["save"] = r.FormValue("btn")
-	data.GameWeb.SaveCommand["error"] = ""
-	saveName := r.FormValue("saveName")
+	var saveName = r.FormValue("saveName")
+	var btn = r.FormValue("btn")
+	var crush = r.FormValue("crush")
+
 	if saveName != "" {
-		data.saveName = saveName
-		if !slices.Contains(data.GameWeb.SaveList, utils.SuffixJsonFile(saveName)) {
-			data.GameWeb.Input = fmt.Sprintf("-save %s", saveName)
-			data.GameWeb.SaveCommand["error"] = ""
-		} else {
-			data.GameWeb.SaveCommand["save"] = ""
-			data.GameWeb.SaveCommand["error"] = "1"
-		}
-	} else if crush == "crush" {
-		data.GameWeb.Input = fmt.Sprintf("-save %s", data.saveName)
-		data.GameWeb.SaveCommand["error"] = ""
+		data.GameWeb.SaveCommand["save"] = saveName
 	}
+	data.GameWeb.SaveCommand["error"] = ""
+
+	if btn == "-save" {
+		data.GameWeb.UpdateSaveList(data.GameWeb)
+		data.GameWeb.SaveCommand["command"] = "command"
+	}
+	if btn == "/back" {
+		data.GameWeb.SaveCommand["command"] = ""
+		data.GameWeb.SaveCommand["save"] = ""
+	}
+
+	fmt.Printf(">%s:%s:%s\n", data.GameWeb.SaveCommand["save"], data.GameWeb.SaveCommand["command"], crush)
+	if data.GameWeb.SaveCommand["command"] == "command" {
+		if data.GameWeb.SaveCommand["save"] != "" {
+			if !slices.Contains(data.GameWeb.SaveList, utils.SuffixJsonFile(data.GameWeb.SaveCommand["save"])) {
+				data.GameWeb.Input = fmt.Sprintf("-save %s", data.GameWeb.SaveCommand["save"])
+				data.GameWeb.SaveCommand["command"] = ""
+				data.GameWeb.SaveCommand["save"] = ""
+			} else {
+				data.GameWeb.SaveCommand["error"] = "err"
+			}
+			if crush == "crush" {
+				data.GameWeb.Input = fmt.Sprintf("-save %s", data.GameWeb.SaveCommand["save"])
+				data.GameWeb.SaveCommand["command"] = ""
+				data.GameWeb.SaveCommand["save"] = ""
+			}
+		}
+	}
+
 	http.Redirect(w, r, gamePath, http.StatusSeeOther)
 }
 
