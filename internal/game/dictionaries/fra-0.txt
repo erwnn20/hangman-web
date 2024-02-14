@@ -2,8 +2,6 @@ Bonjour
 Merci
 Excusez-moi
 Au revoir
-Oui
-Non
 Bien
 Mal
 Amour
@@ -52,10 +50,8 @@ Legume
 Viande
 Poisson
 Poulet
-Maison
 Chambre
 Cuisine
-Salle de bain
 Salon
 Chaise
 Table
