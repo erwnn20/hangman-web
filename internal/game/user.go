@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"hangman-web/pkg/utils"
+	"hangman-web/pkg/utils/languages"
 	"io/ioutil"
 	"os"
 	"sort"
@@ -14,12 +15,13 @@ type User struct {
 	Name        string
 	GamesPlayed int
 	Wins        int
-	WinRate     float32 `json:"-"`
+	WinRate     float64 `json:"-"`
 	Loses       int     `json:"-"`
-	LoseRate    float32 `json:"-"`
+	LoseRate    float64 `json:"-"`
 	MaxAttempts int
 	TotAttempts int
-	MoyAttempts float32 `json:"-"`
+	MoyAttempts float64 `json:"-"`
+	Lang        *languages.Languages
 }
 
 func newUser(userName string, userList map[string]*User) *User {
@@ -29,6 +31,7 @@ func newUser(userName string, userList map[string]*User) *User {
 		Wins:        0,
 		TotAttempts: 0,
 		MaxAttempts: 0,
+		Lang:        &languages.English,
 	}
 	userTemp.updateStats(&userTemp)
 	userTemp.addUserList(&userTemp, userList)
@@ -40,7 +43,7 @@ func newUser(userName string, userList map[string]*User) *User {
 
 func (User) mkUserSaveDir(user *User) {
 	errMkdir := os.Mkdir(filepath+"/internal/saves/"+user.Name, os.ModePerm)
-	if errMkdir != nil {
+	if errMkdir != nil && !strings.Contains(errMkdir.Error(), "already exists") {
 		fmt.Printf("%s - errMkdir : %s\n", "mkUserSaveDir", errMkdir)
 	}
 }
@@ -48,11 +51,11 @@ func (User) mkUserSaveDir(user *User) {
 func (User) updateStats(user *User) {
 	user.Loses = user.GamesPlayed - user.Wins
 	if user.GamesPlayed > 0 {
-		user.WinRate = (float32(user.Wins) / float32(user.GamesPlayed)) * 100
-		user.LoseRate = (float32(user.Loses) / float32(user.GamesPlayed)) * 100
+		user.WinRate = utils.ToFixed((float64(user.Wins)/float64(user.GamesPlayed))*100, 2)
+		user.LoseRate = utils.ToFixed((float64(user.Loses)/float64(user.GamesPlayed))*100, 2)
 	}
 	if user.MaxAttempts > 0 {
-		user.MoyAttempts = (float32(user.TotAttempts) / float32(user.MaxAttempts)) * 10
+		user.MoyAttempts = utils.ToFixed((float64(user.TotAttempts)/float64(user.MaxAttempts))*10, 2)
 	}
 }
 
