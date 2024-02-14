@@ -88,12 +88,12 @@ func (Web) updateTried(web *Web) {
 	var alphabet = "abcdefghijklmnopqrstuvwxyz"
 	for _, letter := range alphabet {
 		if slices.Contains(web.Game.Checked, string(letter)) && !strings.Contains(web.Game.WordToFind, string(letter)) {
-			utils.ListAddS(&letterTried, strings.ToUpper(string(letter)))
+			utils.ListAdd(&letterTried, strings.ToUpper(string(letter)))
 		}
 	}
 	for _, word := range web.Game.Checked {
 		if len(word) > 1 {
-			utils.ListAddS(&wordTried, strings.ToUpper(word))
+			utils.ListAdd(&wordTried, strings.ToUpper(word))
 		}
 	}
 
@@ -118,7 +118,11 @@ func (Web) updateTried(web *Web) {
 		}
 	}
 	web.TriedWords = tried
-	web.TriedLettersList = web.Game.Checked
+	for _, i := range web.Game.Checked {
+		if len(i) == 1 {
+			utils.ListAdd(&web.TriedLettersList, i)
+		}
+	}
 }
 
 func (Web) updateGameValue(web *Web) {
@@ -146,7 +150,7 @@ func (Web) UpdateSaveList(web *Web) {
 	web.Game.Save.initFiles(web.Game.Save, web.Game.User)
 	var saveList []string
 	for nameFile := range web.Game.Save.SaveFiles {
-		utils.ListAddS(&saveList, nameFile)
+		utils.ListAdd(&saveList, nameFile)
 	}
 	web.SaveList = saveList
 }
@@ -178,14 +182,14 @@ func (Web) MakeChoice(web *Web) {
 			web.Game.Message += fmt.Sprintf("\"%s\" %s\n", strings.ToUpper(input), web.Lang.Words["hangTxtNotPresent"])
 			web.Game.Attempts--
 		}
-		utils.ListAddS(&web.Game.Checked, input)
+		utils.ListAdd(&web.Game.Checked, input)
 	} else {
 		if web.Game.WordToFind == input {
 			web.Game.Reveal()
 		} else {
 			web.Game.Message += fmt.Sprintf("\"%s\" %s\n", strings.ToUpper(input), web.Lang.Words["hangTxtNotWord"])
 			web.Game.Attempts -= 2
-			utils.ListAddS(&web.Game.Checked, input)
+			utils.ListAdd(&web.Game.Checked, input)
 		}
 	}
 }

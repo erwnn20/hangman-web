@@ -259,7 +259,6 @@ func game(w http.ResponseWriter, r *http.Request) {
 
 		http.Redirect(w, r, path, http.StatusSeeOther)
 	}
-
 	renderTemplate(w, "game", data.GameWeb)
 }
 

@@ -114,7 +114,7 @@ func (game Hangman) initChecked(word string, correct []bool) []string {
 	var letters []string
 	for i, letter := range word {
 		if correct[i] {
-			utils.ListAddS(&letters, strings.ToLower(string(letter)))
+			utils.ListAdd(&letters, strings.ToLower(string(letter)))
 		}
 	}
 	return letters

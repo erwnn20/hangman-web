@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-func ListAddS(list *[]string, object string) {
+func ListAdd(list *[]string, object string) {
 	if !slices.Contains(*list, object) {
 		*list = append(*list, object)
 	}

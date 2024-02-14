@@ -44,7 +44,7 @@ func (Save) initFiles(save *Save, user *User) {
 func (save Save) printFiles() []string {
 	var indexFile []string
 	for nameFile := range save.SaveFiles {
-		utils.ListAddS(&indexFile, nameFile)
+		utils.ListAdd(&indexFile, nameFile)
 	}
 	fmt.Println("Saves :")
 	for i, file := range indexFile {
@@ -131,7 +131,7 @@ func (save Save) selectSave(msg string) []string {
 		fmt.Print("\n")
 	}
 	if len(input) == 1 {
-		utils.ListAddS(&input, "")
+		utils.ListAdd(&input, "")
 	}
 	return input
 }
