@@ -382,7 +382,7 @@ func errorWeb(w http.ResponseWriter, _ *http.Request) {
 }
 
 func renderTemplate(writer http.ResponseWriter, file string, datas interface{}) {
-	tmpl, errParseGlob := template.ParseGlob(filepath + "/web/templates/*html")
+	tmpl, errParseGlob := template.ParseGlob(filepath + "/web/templates/*.gohtml")
 	if errParseGlob != nil {
 		http.Error(writer, errParseGlob.Error(), http.StatusInternalServerError)
 		fmt.Printf("%s - errParseGlob : %s\n", "renderTemplate", errParseGlob)
