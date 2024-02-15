@@ -240,7 +240,6 @@ func gameButtons(w http.ResponseWriter, r *http.Request) {
 		data.GameWeb.SaveCommand["save"] = ""
 	}
 
-	fmt.Printf(">%s:%s:%s\n", data.GameWeb.SaveCommand["save"], data.GameWeb.SaveCommand["command"], crush)
 	if data.GameWeb.SaveCommand["command"] == "command" {
 		if data.GameWeb.SaveCommand["save"] != "" {
 			if !slices.Contains(data.GameWeb.SaveList, utils.SuffixJsonFile(data.GameWeb.SaveCommand["save"])) {
