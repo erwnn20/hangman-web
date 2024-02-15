@@ -343,6 +343,7 @@ body {
 .endgame .guesses-text {
     margin: 20px;
 }
+
 .game-box h4 {
     text-align: center;
     font-size: 1.1rem;
@@ -420,6 +421,7 @@ body {
 .scoreboard h4:last-child {
     color: #28a745;
 }
+
 @media (max-width: 782px) {
     .container {
         flex-direction: column;
